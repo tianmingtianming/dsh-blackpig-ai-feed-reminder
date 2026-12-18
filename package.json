@@ -1,0 +1,48 @@
+{
+  "name": "dsh-ai-feed-reminder",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Multi-workspace reminders: a global allowlist gives each workspace its own feed sources plus its own optional prompt file (dsh-ai-feed/v1 rendered by item, other files whole-text), injected as read-only runtime context, with a settings page to add/edit/enable/remove workspaces.",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "icon": "icon.svg",
+  "files": [
+    "client.js",
+    "index.mjs",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "bundle",
+    "workspace",
+    "reminder"
+  ],
+  "license": "MIT"
+}

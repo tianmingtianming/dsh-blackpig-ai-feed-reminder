@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AI feed reminders",
+    "description": "Multi-workspace reminder plugin: each workspace gets its own feed sources plus its own optional prompt file, injected together as runtime context; ships a settings page (add/edit/remove/enable workspaces, global switch and interval); dsh-ai-feed/v1 renders by item, other text is injected whole; no idle session is woken."
+  }
+}
