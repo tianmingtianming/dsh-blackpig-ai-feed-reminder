@@ -1,7 +1,8 @@
-# Host-only bundle: one profile-level row checks the global workspace allowlist
-# and installs a scoped runtime-context provider only for allowlisted agent
-# cwd values. No tool, shell, network, client, or middleware rows are registered.
+# Host-only bundle: one profile-level row registers a single root-scoped dynamic
+# context provider. The Cordis entry id stays `dsh-ai-feed-reminder` for an
+# in-place upgrade; `name` is the module specifier and follows the renamed
+# package. No tool, shell, network, client, or middleware rows are registered.
 - insert:
     - id: dsh-ai-feed-reminder
-      name: dsh-ai-feed-reminder
+      name: dsh-blackpig-ai-feed-reminder
       config: {}

@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-ai-feed-reminder',
+  id: 'dsh-blackpig-ai-feed-reminder',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -69,6 +69,14 @@ window.__ModuleLoader__.load({
       '[data-dsh-afr] .afr-src{margin-top:12px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}',
       '[data-dsh-afr] .afr-src-line{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;line-height:19px}',
       '[data-dsh-afr] .afr-src-path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}',
+      '[data-dsh-afr] .afr-session-list{margin-top:8px;max-height:220px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:6px}',
+      '[data-dsh-afr] .afr-session-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;line-height:18px}',
+      '[data-dsh-afr] .afr-session-item:hover{background:var(--dsw-alias-bg-layer-2)}',
+      '[data-dsh-afr] .afr-session-item input{accent-color:var(--dsw-alias-brand-primary);width:15px;height:15px;flex:none}',
+      '[data-dsh-afr] .afr-session-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}',
+      '[data-dsh-afr] .afr-session-manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}',
+      '[data-dsh-afr] .afr-session-manual .afr-input{flex:1;min-width:220px}',
+      '[data-dsh-afr] .afr-session-missing{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}',
       '[data-dsh-afr] .afr-modal-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto;background:rgba(20,30,48,.42)}',
       '[data-dsh-afr] .afr-modal{width:min(100%,720px);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-2,Canvas);box-shadow:0 18px 52px rgba(12,24,44,.24);overflow:hidden}',
       '[data-dsh-afr] .afr-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px}',
@@ -194,6 +202,22 @@ window.__ModuleLoader__.load({
     function cloneWorkspace(workspace) {
       const source = workspace && typeof workspace === 'object' ? workspace : {}
       const title = typeof source.title === 'string' && source.title !== '' ? source.title : '工作区监督台'
+      const hasScope = source.sessionScope !== undefined && source.sessionScope !== null && String(source.sessionScope).trim() !== ''
+      const scopeText = hasScope ? String(source.sessionScope).trim().toLowerCase() : ''
+      const hasIds = source.sessionIds !== undefined && source.sessionIds !== null
+      let sessionScope = 'all'
+      const sessionIds = []
+      if ((hasScope || hasIds) && !(hasScope && scopeText === 'all')) {
+        sessionScope = 'selected'
+        if (Array.isArray(source.sessionIds)) {
+          for (const value of source.sessionIds) {
+            if (typeof value !== 'string') continue
+            const trimmed = value.trim()
+            if (trimmed === '' || trimmed.length > 256 || sessionIds.includes(trimmed)) continue
+            sessionIds.push(trimmed)
+          }
+        }
+      }
       return {
         name: typeof source.name === 'string' && source.name !== '' ? source.name : title,
         path: typeof source.path === 'string' ? source.path : '',
@@ -203,6 +227,8 @@ window.__ModuleLoader__.load({
         priority: ['high', 'normal', 'low'].includes(source.priority) ? source.priority : 'normal',
         feeds: Array.isArray(source.feeds) ? source.feeds.map(cloneFeed) : [],
         prompt: clonePrompt(source.prompt),
+        sessionScope,
+        sessionIds,
       }
     }
 
@@ -216,6 +242,8 @@ window.__ModuleLoader__.load({
         priority: 'normal',
         feeds: [{ path: 'workspace/workbench/ai-feed.json', title: '', mode: 'auto' }],
         prompt: { path: '', title: '', mode: 'auto' },
+        sessionScope: 'all',
+        sessionIds: [],
       }
     }
 
@@ -377,7 +405,11 @@ window.__ModuleLoader__.load({
               h('span', { className: 'afr-ws-name' }, workspace.name || '（没填名称）'),
               h('span', { className: 'afr-ws-badges' },
                 stateBadge,
-                h('span', { className: 'afr-badge is-quiet' }, PRIORITY_TEXT[workspace.priority] || '优先级：普通'))),
+                h('span', { className: 'afr-badge is-quiet' }, PRIORITY_TEXT[workspace.priority] || '优先级：普通'),
+                workspace.sessionScope === 'selected'
+                  ? h('span', { className: `afr-badge ${(workspace.sessionIds || []).length === 0 ? 'is-warn' : 'is-quiet'}` },
+                      (workspace.sessionIds || []).length === 0 ? '仅指定 0 个会话（不提醒）' : `仅指定 ${workspace.sessionIds.length} 个会话`)
+                  : h('span', { className: 'afr-badge is-quiet' }, '全部会话'))),
             h('div', { className: 'afr-ws-path' }, workspace.path || '（没填根目录）')),
           h('div', { className: 'afr-ws-controls' },
             h('label', { className: 'afr-switch' },
@@ -411,6 +443,197 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'afr-note' }, `提醒里的小标题用「${workspace.title}」。`)
           : null,
         usable ? null : h('div', { className: 'afr-note' }, '这个工作区现在不会给 AI 放提醒。'))
+    }
+
+    function shortSessionId(value) {
+      const text = typeof value === 'string' ? value.trim() : ''
+      if (text === '') return ''
+      const stem = /^session-/i.test(text) ? text.slice(8) : text
+      return (stem.split('-')[0] || stem).slice(0, 8)
+    }
+
+    function SessionPicker(props) {
+      const { workspacePath, scope, selectedIds } = props
+      const target = useMemo(() => endpoint(), [])
+      const selected = Array.isArray(selectedIds) ? selectedIds : []
+      const [sessions, setSessions] = useState([])
+      const [loading, setLoading] = useState(false)
+      const [notice, setNotice] = useState('')
+      const [query, setQuery] = useState('')
+      const [manualId, setManualId] = useState('')
+      const [manualNotice, setManualNotice] = useState('')
+      const isSelected = scope === 'selected'
+
+      useEffect(() => {
+        if (!isSelected) return undefined
+        const rawPath = typeof workspacePath === 'string' ? workspacePath.trim() : ''
+        if (rawPath === '') {
+          setSessions([])
+          setNotice('先填好工作区根目录，再勾选会话。')
+          setLoading(false)
+          return undefined
+        }
+        if (!target) {
+          setSessions([])
+          setNotice('设置接口没有注入；仍可在下面手动填写完整会话 ID。')
+          setLoading(false)
+          return undefined
+        }
+        let cancelled = false
+        setLoading(true)
+        setNotice('')
+        const action = `sessions?workspace=${encodeURIComponent(rawPath)}&q=${encodeURIComponent(query.trim())}`
+        Promise.resolve(apiCall(target, action)).then((data) => {
+          if (cancelled) return
+          if (!data || data.ok === false) {
+            setSessions([])
+            setNotice(Array.isArray(data?.errors) ? data.errors.join('；') : '读取会话列表失败；仍可在下面手动填写完整会话 ID。')
+            return
+          }
+          setSessions(Array.isArray(data.sessions) ? data.sessions : [])
+          setNotice(typeof data.message === 'string' ? data.message : '')
+        }).catch((error) => {
+          if (cancelled) return
+          setSessions([])
+          setNotice(`读取会话列表失败：${String(error?.message || error)}；仍可在下面手动填写完整会话 ID。`)
+        }).finally(() => {
+          if (!cancelled) setLoading(false)
+        })
+        return () => { cancelled = true }
+      }, [isSelected, workspacePath, query, target])
+
+      const toggle = (id, checked) => {
+        props.onChange({
+          sessionIds: checked
+            ? [...selected.filter((value) => value !== id), id]
+            : selected.filter((value) => value !== id),
+        })
+      }
+      const removeId = (id) => props.onChange({ sessionIds: selected.filter((value) => value !== id) })
+      const addManual = () => {
+        const id = manualId.trim()
+        if (id === '') {
+          setManualNotice('请先填写完整会话 ID。')
+          return
+        }
+        if (id.length > 256) {
+          setManualNotice('会话 ID 太长了，请核对后再填。')
+          return
+        }
+        if (!selected.includes(id)) props.onChange({ sessionIds: [...selected, id] })
+        setManualId('')
+        setManualNotice('')
+      }
+
+      const scopeControl = h('div', { className: 'afr-field' },
+        h('span', { className: 'afr-label' }, '提醒范围'),
+        h('div', { role: 'radiogroup', 'aria-label': '提醒范围' },
+          h('label', { className: 'afr-switch', style: { display: 'flex', marginBottom: '4px' } },
+            h('input', {
+              type: 'radio',
+              name: 'afr-session-scope',
+              checked: !isSelected,
+              onChange: () => props.onChange({ sessionScope: 'all' }),
+            }),
+            h('span', null, '全部会话（默认，和旧名单一样）')),
+          h('label', { className: 'afr-switch', style: { display: 'flex' } },
+            h('input', {
+              type: 'radio',
+              name: 'afr-session-scope',
+              checked: isSelected,
+              onChange: () => props.onChange({ sessionScope: 'selected' }),
+            }),
+            h('span', null, '仅指定会话'))),
+        h('span', { className: 'afr-hint' },
+          isSelected
+            ? '只给下面勾选或手动填写的会话发提醒；一个都没选就不会发。子代理会话不会收到。'
+            : '这个工作区里所有普通会话都会收到提醒，但子代理会话不会收到。'))
+
+      if (!isSelected) return scopeControl
+
+      const knownIds = new Set(sessions.map((item) => item.id))
+      const missingIds = selected.filter((id) => !knownIds.has(id))
+      const rows = sessions.map((item) => h('label', {
+        key: item.id,
+        className: 'afr-session-item',
+        title: item.id,
+      },
+        h('input', {
+          type: 'checkbox',
+          checked: selected.includes(item.id),
+          'aria-label': `选择会话 ${item.title || '（无标题会话）'} ${item.shortId || shortSessionId(item.id)}`,
+          onChange: (event) => toggle(item.id, event.target.checked),
+        }),
+        h('span', { className: 'afr-session-title' }, item.title || '（无标题会话）'),
+        h('span', { className: 'afr-badge is-quiet' }, item.shortId || shortSessionId(item.id))))
+
+      const listNode = loading
+        ? h('div', { className: 'afr-hint', role: 'status' }, '正在读取会话列表…')
+        : sessions.length === 0
+          ? h('div', { className: 'afr-hint' },
+              query.trim() !== ''
+                ? '没有匹配的会话；可以换个关键词，或在下面手动填写完整会话 ID。'
+                : '这个工作区下暂时没有可勾选的会话；你仍然可以在下面手动填写完整会话 ID。')
+          : h('div', { className: 'afr-session-list', role: 'group', 'aria-label': '可勾选会话' }, ...rows)
+
+      const missingNode = missingIds.length > 0
+        ? h('div', { className: 'afr-hint' }, '以下已选 ID 不在当前列表，仍按完整 ID 精确匹配（填错不会放宽到全部会话）：',
+            h('div', { className: 'afr-session-missing' }, ...missingIds.map((id) => h('span', {
+              key: id,
+              className: 'afr-badge is-warn',
+              title: id,
+            }, `${shortSessionId(id) || id} `,
+            h('button', {
+              type: 'button',
+              className: 'afr-btn afr-btn-small afr-btn-ghost',
+              onClick: () => removeId(id),
+              'aria-label': `移除已选会话 ${id}`,
+            }, '移除')))))
+        : null
+
+      const selectedSummary = h('div', { className: 'afr-hint', role: 'status' },
+        selected.length === 0
+          ? '已选 0 个会话：这个工作区现在不会给任何会话发提醒。'
+          : `已选 ${selected.length} 个会话：只有这些完整会话 ID 会收到提醒。`)
+
+      const manualNode = h('div', null,
+        h('div', { className: 'afr-session-manual' },
+          h('input', {
+            className: 'afr-input afr-mono',
+            type: 'text',
+            spellCheck: false,
+            value: manualId,
+            placeholder: '手动填写完整会话 ID（精确匹配）',
+            'aria-label': '手动输入完整会话 ID',
+            onChange: (event) => { setManualId(event.target.value); setManualNotice('') },
+          }),
+          h('button', { type: 'button', className: 'afr-btn afr-btn-small', onClick: addManual }, '添加完整会话 ID'),
+          h('button', {
+            type: 'button',
+            className: 'afr-btn afr-btn-small afr-btn-danger afr-btn-ghost',
+            disabled: selected.length === 0,
+            onClick: () => props.onChange({ sessionIds: [] }),
+          }, '清空已选会话')),
+        h('span', { className: 'afr-hint' }, '手动填写的 ID 必须和宿主会话 ID 完全一致；填错的 ID 不会匹配任何会话，也不会放宽到全部会话。'),
+        manualNotice !== '' ? h('div', { className: 'afr-hint', role: 'alert' }, manualNotice) : null)
+
+      return h('div', null,
+        scopeControl,
+        h('div', { style: { marginTop: '10px' } },
+          h('span', { className: 'afr-label' }, '选择要提醒的会话'),
+          h('input', {
+            className: 'afr-input',
+            type: 'search',
+            value: query,
+            placeholder: '按会话标题或短 ID 搜索',
+            'aria-label': '搜索会话',
+            onChange: (event) => setQuery(event.target.value),
+          }),
+          notice !== '' ? h('div', { className: 'afr-hint', role: 'status' }, notice) : null,
+          listNode,
+          selectedSummary,
+          missingNode,
+          manualNode))
     }
 
     function WorkspaceForm(props) {
@@ -533,6 +756,13 @@ window.__ModuleLoader__.load({
               placeholder: '工作区监督台',
               onChange: (event) => set({ title: event.target.value }),
             }))),
+        h('div', { className: 'afr-feeds', key: 'sessionScope' },
+          h(SessionPicker, {
+            workspacePath: value.path,
+            scope: value.sessionScope,
+            selectedIds: value.sessionIds,
+            onChange: (patch) => set(patch),
+          })),
         h('div', { className: 'afr-row', key: 'toggles', style: { margin: 0 } },
           h('label', { className: 'afr-switch' },
             h('input', {
@@ -718,7 +948,7 @@ window.__ModuleLoader__.load({
             return
           }
           applyData(data)
-          setNotice('已保存。下一次 AI 要写回复时就会用新名单；创建时不在名单里的旧会话不会自动补上。')
+          setNotice('已保存。下一次 AI 要写回复时，所有会话都会按新名单重新判断；不用新建会话，也不会主动唤醒空闲会话。')
         } finally {
           setSaving(false)
         }
@@ -733,16 +963,16 @@ window.__ModuleLoader__.load({
 
       if (!target) {
         return h('section', { 'data-dsh-afr': '', style: { padding: '2px 0' } },
-          h('h2', { className: 'afr-title' }, 'AI 工作区提醒'),
+          h('h2', { className: 'afr-title' }, '黑猪ai提醒'),
           h('div', { className: 'afr-notice is-error', role: 'alert' },
             '设置接口没有注入。请刷新页面；还不行就关掉 DSH 窗口重开后再试。'))
       }
 
       const header = h('div', { className: 'afr-head' },
         h('div', null,
-          h('h2', { className: 'afr-title' }, 'AI 工作区提醒'),
+          h('h2', { className: 'afr-title' }, '黑猪ai提醒'),
           h('p', { className: 'afr-sub' },
-            '每个工作区看自己的待办，配自己的提示文件。只有这里启用的工作区才会收到提醒；文件可以是任意文本或 JSON。')))
+            '每个工作区看自己的待办，配自己的提示文件，并可选择「全部会话」或「仅指定会话」。只有这里启用的工作区且匹配会话范围的会话才会收到提醒；文件可以是任意文本或 JSON。')))
       const fileRow = filePath
         ? h('div', { className: 'afr-path', title: '全局名单文件' }, filePath)
         : null
@@ -848,7 +1078,7 @@ window.__ModuleLoader__.load({
         name: 'settings.section',
         id: 'dsh-ai-feed-reminder',
         order: 46,
-        label: () => 'AI 工作区提醒',
+        label: () => '黑猪ai提醒',
       }, SettingsPage))
       const disposeIcon = ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
         name: 'settings.section.icon',
@@ -857,7 +1087,7 @@ window.__ModuleLoader__.load({
       }, SectionIcon))
       const disposeBundle = ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
         name: 'plugins.bundle.config',
-        key: 'dsh-ai-feed-reminder',
+        key: 'dsh-blackpig-ai-feed-reminder',
       }, (ownerProps = {}) => ownerProps.view === 'page' ? h(SettingsPage) : null))
       return () => {
         for (const dispose of [disposeBundle, disposeIcon, disposeSection]) {

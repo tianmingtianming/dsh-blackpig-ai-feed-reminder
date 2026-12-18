@@ -1,20 +1,44 @@
-# dsh-ai-feed-reminder
+# 黑猪ai提醒（`dsh-blackpig-ai-feed-reminder`）
 
-一个通用的 DeepSeek Harness Host-only 插件：按一份**全局工作区名单**，给名单里的每个工作区各读自己的「给 AI 的待办」（feed）和**自己的工作区提示文件**，做成一条**可撤回的运行时提醒**，放进正在进行或之后新建的会话里，让模型在下一轮自然看到。
+> **免责声明（请先看）**
+>
+> 这是我这个爱好者给自己做的小工具，并非官方插件。提醒可能漏报、误报，重要的事请自己核实，别只靠它。使用前请备份配置，别把密码、密钥等敏感信息放进提醒文件。是否使用由你决定，使用风险由你自行承担。
 
-它只做提醒注入：**不注册工具、不拦截工具调用、不发网络请求、不执行命令、不写业务数据、不调用 `followup`/`steer`，也不唤醒空闲会话。** 安装包本身也不设定时器；只有模型本来就要组装下一步时，下面的文本回调才会被宿主调用。v1.2.1 起带一个官方设置页；v1.3.0 起设置页支持**多个工作区**，每个工作区单独指定 feed 来源、提示文件、优先级和开关。
+`黑猪ai提醒` 是一个通用的 DeepSeek Harness（DSH）Host-only 提醒插件：按一份**全局工作区名单**，给名单里的每个工作区读取它自己的「给 AI 的待办」（feed）和可选的**工作区提示文件**，在下一次自然组装提示词时，作为一条**只读、可撤回的运行时上下文**带给模型。它不注册工具、不拦截工具调用、不发网络请求、不执行命令、不写业务数据、不调用 `followup`/`steer`，也不唤醒空闲会话。
 
-本包针对 `0.3.0-rc.x` 宿主编写，`engines.dsh` 为 `^0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
+本候选的主要能力：
+
+- **多工作区名单**：一份 `~/.dsh/ai-feed-reminder.json` 管所有工作区；每个工作区可单独配置 feed 来源、提示文件、标题、优先级、启停和注入开关。
+- **每个工作区可选提醒范围**：`sessionScope: "all"`（默认，兼容旧名单）覆盖该工作区所有普通会话；`sessionScope: "selected"` 只提醒 `sessionIds` 里精确列出的会话，可多选。空选择或未知范围不会放宽到全部会话。
+- **动态重新判定**：开关关闭时创建的会话、后来才加入名单的工作区、后来才勾选或取消勾选的会话，都在该会话**下一次自然组装**时按最新名单重新判断，不需要新建会话或重载插件；也不会补发或唤醒。
+- **设置页**：DSH 设置里的 **黑猪ai提醒** 页面可以新增、编辑、启停、删除工作区，按工作区读取可选会话（显示标题 + 短 ID），支持搜索和手动完整会话 ID 兜底。
+- **只读上下文**：不读会话正文；会话列表只使用宿主 `sessionQuery` 的会话头和折叠标题元数据。明显凭据会被遮盖，文本受大小上限约束。
+
+本包版本号仍为 `1.3.0`（本次更名与功能升级不改变版本号，也不覆盖旧仓库的旧 Release）。包针对 `0.3.0-rc.x` 宿主编写，`engines.dsh` 为 `^0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
+
+仓库目标地址（由原仓库 `tianmingtianming/dsh-ai-feed-reminder` 更名保留历史，目标名精确为 `tianmingtianming/dsh-blackpig-ai-feed-reminder`）：
+
+```text
+https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder
+```
+
+## 更名与旧包兼容
+
+- **显示名**：全中文「黑猪ai提醒」；用于设置页、插件页标题、`locale` 与仓库说明。
+- **新包名**：`dsh-blackpig-ai-feed-reminder`。profile 的 `dependencies`、`dsh.profile.bundles` 和 `node_modules` 目录都使用新包名。
+- **保留旧运行标识**：Cordis 插件条目 `id` 与导出插件名仍是 `dsh-ai-feed-reminder`；运行时上下文名仍是 `dsh-ai-feed-reminder:workspace-feed`；设置接口路由 `dsh-ai-feed-reminder/settings`、token 请求头、页面注入的全局变量名都保持原样。这样升级后仍是同一个插件实例，不会在 Cordis 里多注册一份。
+- **旧配置路径与字段不变**：默认名单仍是 `~/.dsh/ai-feed-reminder.json`（不是新包名的新文件）；环境变量仍是 `DSH_AI_FEED_REMINDER_CONFIG`；插件配置键仍是 `allowlistFile`。旧名单缺少 `sessionScope` 时按 `"all"` 处理，不会丢配置，也不会另起空名单。
+- **禁止并行安装两份**：不要把旧包 `dsh-ai-feed-reminder` 和新包 `dsh-blackpig-ai-feed-reminder` 同时留在 profile 的依赖和 bundle 列表里。否则旧、新两份插件都会注册同一个上下文名，可能重复注入或注册冲突。升级时必须先移除旧包，再安装新包，并核对三处（`dependencies`、`bundles`、`node_modules`）只有新包。
 
 ## 全局名单（唯一激活依据）
 
-默认读：
+默认读取：
 
 ```text
 ~/.dsh/ai-feed-reminder.json
 ```
 
-即本机 `C:\Users\you\.dsh\ai-feed-reminder.json`。多工作区示例（每个工作区一份 feed 或提示文件，可留空）：
+即本机 `C:\Users\you\.dsh\ai-feed-reminder.json`。多工作区示例（第二个工作区演示「仅指定会话」）：
 
 ```json
 {
@@ -43,10 +67,12 @@
       }
     },
     {
-      "name": "文档示例",
+      "name": "只提醒某个会话的示例",
       "path": "D:\\work\\docs-workspace",
       "feeds": ["workspace/feeds/docs-feed.json"],
-      "prompt": "D:\\notes\\writing-guide.md"
+      "prompt": "D:\\notes\\writing-guide.md",
+      "sessionScope": "selected",
+      "sessionIds": ["session-0123abcd-0000-0000-0000-000000000000"]
     }
   ]
 }
@@ -54,15 +80,17 @@
 
 位置覆盖（优先级从高到低）：
 
-1. 环境变量 `DSH_AI_FEED_REMINDER_CONFIG`，值是名单 JSON 的绝对路径（测试用这个，推荐绝对路径）。
+1. 环境变量 `DSH_AI_FEED_REMINDER_CONFIG`，值是名单 JSON 的绝对路径。
 2. 插件行 config 的可选项 `allowlistFile`。
 3. 默认 `~/.dsh/ai-feed-reminder.json`（`os.homedir() + .dsh`）。
+
+更名不会改变上述路径或变量名。设置页只读取名单，不会在打开或重载时自动改写文件；只有明确点「保存」并通过校验才会原子写回原路径。
 
 ### 名单 JSON 的规则
 
 - 顶层必须是对象，含 `workspaces` 数组；`workspaces` 缺失、为空、类型不对，或文件不存在/读不出/坏 JSON，都等于**没有任何工作区被允许**（安全默认）。
 - 兼容旧配置：**顶层直接写一个工作区**（`{ "path": "D:\\work\\demo-workspace", "feeds": [...], "title": ... }`，没有 `workspaces` 键）也能读，等同只有一项的名单；v1.x 的 `{ "workspaces": [ { "path", "feeds", "title", "enabled" } ] }` 照旧可用，缺的字段按默认值补齐。
-- `workspaces` 每项可以是对象，也可以直接是绝对路径字符串 `"D:\\work\\demo-workspace"`；字符串简写等价于 `{ "path": "D:\\work\\demo-workspace" }`。
+- `workspaces` 每项可以是对象，也可以直接是绝对路径字符串 `"D:\\work\\demo-workspace"`；字符串简写等价于 `{ "path": "D:\\work\\demo-workspace" }`，会话范围默认 `all`。
 - `path` 必填，必须是绝对路径；相对路径项被忽略。
 - 路径匹配使用 `path.resolve` 归一化后的**目录前缀**：cwd 等于工作区根或在其子目录中才算命中，必须有目录边界。`D:\work\demo-workspace2` 不会误匹配 `D:\work\demo-workspace`。Windows 上盘符和目录名按实际大小写不敏感的比较规则匹配。
 - 多个条目都命中时，**最长（最具体）的路径前缀胜出**。若更具体的条目 `enabled: false`，它构成明确的子目录排除项，不会回退去用更宽的上层条目。两个条目长度相同（归一化后只有同一目录）时，`priority` 决定用哪一个。
@@ -74,23 +102,24 @@
 | --- | --- |
 | `name` | 显示名（设置页列表用）。缺省用 `title`。 |
 | `path` | 必填，工作区根目录绝对路径。相对路径的 feed / 提示文件都从这里开始找。 |
-| `enabled` | 可选，默认 `true`；只有显式 `false` 才停用这一项。 |
-| `inject` | 可选，默认 `true`；`false` 表示保留配置但不把提醒放进会话。 |
+| `enabled` | 可选，默认 `true`；只有显式 `false` 才停用这一项。优先于会话勾选。 |
+| `inject` | 可选，默认 `true`；`false` 表示保留配置但不把提醒放进会话。优先于会话勾选。 |
 | `priority` | 可选，`high` / `normal`（默认）/ `low`。目前用在「同一目录有两条配置时选哪条」与设置页显示；**它不会改变「最深路径胜出」这条规则**，一个会话只会命中一个工作区。 |
 | `title` | 提醒里的小标题，默认 `工作区监督台`。 |
-| `feeds` | feed 来源列表，默认 `["workspace/workbench/ai-feed.json"]`。相对工作区根 / 绝对路径 / `~` 都可以（见「feed 路径」））。空数组表示这个工作区不用 feed。 |
+| `feeds` | feed 来源列表，默认 `["workspace/workbench/ai-feed.json"]`。相对工作区根 / 绝对路径 / `~` 都可以（见「feed 路径」）。空数组表示这个工作区不用 feed。 |
 | `prompt` | **这个工作区自己的提示文件**，可空。字符串 `"workspace/prompts/notes.md"` 或对象 `{ "path", "title", "mode" }`；键名也接受 `promptFile`。 |
 | `promptFile` | `prompt` 的别名。 |
+| `sessionScope` | 可选，`all`（默认，旧名单缺省即按它处理）或 `selected`（仅指定会话）。其他未知值一律按 `selected` 的失败关闭方式处理，绝不当作 `all`。 |
+| `sessionIds` | `sessionScope: "selected"` 时要提醒的会话 ID 列表（字符串，精确匹配，可多个）。空数组、非数组或只写了不存在的 ID 都**不会匹配任何会话**，不会放宽到全部会话。 |
 
-### feed 路径 / 提示文件路径
+### 会话范围与动态生效
 
-三类写法都行，按配置里显式写出的路径读取：
-
-1. 绝对路径，例如 `D:\reports\ai-feed.json`、`D:\notes\how.md`，可放在任意位置，不必在工作区内；
-2. 相对工作区根的路径，例如 `workspace/workbench/ai-feed.json`；
-3. `~` 与 `~/…`、`~\…`，按 DSH 进程的 home 目录展开。
-
-任意路径是**配置里显式授权**读取该文件，不等于插件可以浏览文件系统。
+- **工作区 + 会话双匹配**：先按工作区路径选中最具体的一条，再检查这条的 `enabled` / `inject`、全局开关和会话范围；两个条件都通过才注入，不会拿同一路径的另一条配置或更宽的上层条目兜底。
+- **全局开关和分区开关优先**：`global.enabled: false` 时所有会话静默；某工作区 `enabled: false` 或 `inject: false` 时即使它的会话在 `sessionIds` 里也不发。
+- **仅指定会话**：只按宿主 `SessionHeader.id` 完整字符串精确匹配。设置页勾选、搜索、手动输入都只是编辑这个完整 ID；未知 ID、空选择、拼写错误不会匹配任何会话。设置页显示的「短 ID」只用于辨认，不参与匹配。
+- **子代理不串发**：`origin: "subagent"` 或 `delegationDepth > 0` 的子代理会话永不注入，即使它在同一工作区、`all` 模式，甚至其 ID 被手动写进 `sessionIds`。`all` 指该工作区下所有普通用户会话。
+- **动态重新判定**：插件只注册一个根作用域的 `systemPrompt.context()` 动态提供者；每次宿主自然组装提示词时，它重新读取当前名单和当前会话头，并重新判断全局开关、工作区开关、会话范围及 feed/提示文件。关闭时创建的会话、后加名单的会话、后被勾选/取消勾选的会话都在下一次自然组装生效，无需重启、重载或新会话。
+- **不唤醒、不补历史**：插件不设定时器、不主动向会话发消息、不调用 `followup`/`steer`；空闲会话不会因此启动。下一次真正要请求模型时，最新的上下文快照里最多只有本插件的一条提醒；宿主可能把以往轮次的快照当作历史消息保留，那是历史，不会再次激活或重复注册。取消后下一次快照不再包含提醒。
 
 ## 每工作区提示文件
 
@@ -113,32 +142,39 @@
 }
 ```
 
-- `enabled: false` 是**总开关**：关掉后所有工作区都不注册上下文、不注入任何提醒；配置保留。
+- `enabled: false` 是**总开关**：关掉后所有工作区、所有会话都不注入任何提醒；配置保留。再次打开后，同一个会话在下一次自然组装即可恢复收到最新提醒，不需要新建会话。
 - `pollInterval`（秒，1–86400，默认 300）与 `feedMethod`（`mtime` 默认 / `poll` / `both`）**只是记下来给设置页用**。本插件不设定时器：每次模型要组装提示时才检查一次，文件按 `mtimeMs + size` 缓存，没变就不重读。
 - `maxItems`（1–200，默认 30）、`maxChars`（200–100000，默认 6000）、`maxTextChars`（200–100000，默认 4000）、`maxFeedBytes`（1024–16777216，默认 1 MiB）是可选覆盖项；不写就用插件 config 的值 / 内置默认值。
 - 无效数值在运行时被忽略（回落默认）；在设置页里会报错并阻止保存。
 
-## 设置页（v1.3.0 多工作区版）
+## 设置页（黑猪ai提醒）
 
-入口：在 DSH 里打开 **设置 → AI 工作区提醒**（官方 `settings.section` 侧栏栏目；也在 **插件 → dsh-ai-feed-reminder → 页面** 的 bundle 配置区出现）。使用 `settings.section`、`settings.section.icon`、`plugins.bundle.config` 三个官方客户端 slot；用 `webServer` 可选服务提供一个本机 JSON 接口，通过 `webserver/index-inject` 注入带一次性 token 的地址，不读取其它插件 DOM，不改 profile 的 `cordis.patch.yml`。
+入口：在 DSH 里打开 **设置 → 黑猪ai提醒**（官方 `settings.section` 侧栏栏目；也在 **插件 → dsh-blackpig-ai-feed-reminder → 页面** 的 bundle 配置区出现）。使用 `settings.section`、`settings.section.icon`、`plugins.bundle.config` 三个官方客户端 slot；用 `webServer` 可选服务提供一个本机 JSON 接口，通过 `webserver/index-inject` 注入带一次性 token 的地址，不读取其它插件 DOM，不改 profile 的 `cordis.patch.yml`。`plugins.bundle.config` 的键跟随新包名。
 
 页面结构：
 
 - **全局设置卡片**：总开关、检查间隔（秒）、什么时候去读文件、每轮最多说几条 / 提醒总字数上限 / 单个文件最大字节 / 纯文本每份最多字数（留空 = 用默认值）。
-- **工作区列表**：每张卡片显示名称、根目录、状态徽标（会提醒 / 已停用 / 不注入 / 总开关关着）、优先级、feed 来源与提示文件路径及预览（「N 条 / 首条标题」或具体错误）。卡片上有启停开关、**编辑**、**删除**（删除先弹确认）。
-- **添加 / 编辑工作区**弹窗：名称、根目录（绝对路径）、feed 列表（可多条，各自可选读法）、提示文件路径 + 小标题 + 读法、优先级、提醒小标题、启用、注入。
+- **工作区列表**：每张卡片显示名称、根目录、状态徽标（会提醒 / 已停用 / 不注入 / 总开关关着）、优先级、提醒范围徽标（全部会话 / 仅指定 N 个会话 / 仅指定 0 个会话（不提醒））、feed 来源与提示文件路径及预览。卡片上有启停开关、**编辑**、**删除**（删除先弹确认）。
+- **添加 / 编辑工作区**弹窗：名称、根目录（绝对路径）、feed 列表（可多条，各自可选读法）、提示文件路径 + 小标题 + 读法、优先级、提醒小标题、**提醒范围**、启用、注入。
+- **提醒范围控件**：
+  - 单选「全部会话（默认，和旧名单一样）」或「仅指定会话」。
+  - 选「仅指定会话」后，按当前工作区路径列出可勾选会话，每行显示**宿主会话标题 + 短 ID**（例如 `项目讨论 · 发布检查` + `1a2b3c4d`，只是示意）；可搜索标题或短 ID，可多选、取消勾选。
+  - 「清空已选会话」一键清空；已选 0 个时明确提示这个工作区不会给任何会话发提醒。
+  - 「手动填写完整会话 ID」输入框 + 「添加完整会话 ID」按钮，用于列表不可用或会话不在列表时的精确兜底。已选但不在当前列表的 ID 会显示为可移除的标记；填错不会放宽到全部会话。
+  - 列表数据只来自宿主 `sessionQuery.listSessions()` 的会话头（ID、cwd、origin、delegationDepth、createdAt）和 `readTitleSnapshots()` 的折叠标题；**不调用 `readSession`、`listEvents`、`readSurface` 等正文读取接口**。
 - **工具条**：＋ 添加工作区、重新读一遍（有未保存修改时先确认）。
-- **保存**：先在内存校验（含每条 feed 与提示文件的路径/可读性、`dsh-ai-feed/v1` 结构、`global` 数值范围），通过后写同目录临时文件、`fsync`、原子 `rename` 覆盖目标；校验失败**不写文件**。另有**先检查一遍**（只校验 + 刷新预览，不落盘）。
-- 校验失败的原因集中在页面顶部（每行一条），不阻塞其它工作区；禁用项跳过文件检查。
+- **保存**：先在内存校验（含每条 feed 与提示文件的路径/可读性、`dsh-ai-feed/v1` 结构、`global` 数值范围、会话范围归一化），通过后写同目录临时文件、`fsync`、原子 `rename` 覆盖目标；校验失败**不写文件**。另有**先检查一遍**（只校验 + 刷新预览，不落盘）。
+- 校验失败的原因集中在页面顶部（每行一条），不阻塞其它工作区；禁用项跳过文件检查。选了「仅指定会话」但未选任何会话会给出警告，允许保存但运行时不会发提醒。
 
-保存后的名单按 `mtimeMs + size` 缓存，下一次模型提示组装读到新名单。已有会话若创建时不在名单里，不会因设置页新增该工作区而自动注册上下文（页面底部也写明这个限制）；需要新建会话或重载插件。设置页与配置接口全部包在容错分支里，Web 服务缺失时设置 API 不挂载，**提醒注册照旧工作**。
+保存后的名单按 `mtimeMs + size` 缓存，下一次模型提示组装就会读到新名单并重新判断所有会话。设置页与配置接口全部包在容错分支里，Web 服务或 `sessionQuery` 缺失时设置 API 对应能力降级（会话列表显示不可用，仍可手动填写完整 ID），**提醒注册照旧工作**。
 
 ### 动态变化
 
 - 名单按 `mtimeMs + size` 缓存；文件变化才重读。缺失/坏 JSON/超长（超过 256 KiB）都按空名单处理。
-- 新 agent 创建时（`agent/created`，以及插件激活时对 `agents.list()` 的回填）按当时的名单判定。名单里没有的工作区**完全不注册上下文**。
-- 已获准的 agent 每次 `text()` 被宿主评估时都会重新检查 cwd 和名单：名单改成空、把该工作区移除、置 `enabled: false` / `inject: false`、把 `global.enabled` 设为 `false`、移动 cwd、改 feeds/title/prompt，下一次提示组装就会得到空串或新文字。移除后重新加回，同一已注册 agent 会再次看到提醒。
-- 如果某个 agent 在创建时不在名单里，后来才被加入名单，它不会自动获得已注册的文本回调；需要新建 agent/会话或重载插件才生效。本插件不为了扫描这个变化而加定时器或用 `followup` 唤醒会话。
+- 插件激活时只注册**一个**根作用域上下文提供者，不按 `agent/created` 为每个 agent 单独注册，也不在名单为空时跳过注册。每次自然组装时由提供者按当前会话重新判断。
+- 已获准的会话每次 `text()` 被宿主评估时都会重新检查 cwd、会话头和名单：名单改成空、移除该工作区、置 `enabled: false` / `inject: false`、把 `global.enabled` 设为 `false`、移动 cwd、改 feeds/title/prompt、把该会话取消勾选或把范围改回全部，下一次提示组装就会得到空串或新文字。移除后重新加回，同一已注册会话会再次看到提醒。
+- 创建时未获准、后来才加入名单或后来才被勾选的会话，因为根提供者本来就对所有会话可见，也会在下一次自然组装直接生效，不需要新建会话或重载插件。
+- 插件不为扫描变化而加定时器，不用 `followup`/`steer` 唤醒空闲会话；不会补历史轮次。
 
 ## Feed 格式
 
@@ -202,7 +238,7 @@
 
 ## 注入什么
 
-满足条件时，插件在该 agent 自己的 scope 上通过 `systemPrompt.context()` 注册一个名为 `dsh-ai-feed-reminder:workspace-feed` 的动态上下文（`interpolate: false`，默认 order `1000`）。宿主把它作为 user-role 的 runtime-context 快照；没有模型可见的 system-prompt 段落被改写。
+满足条件时，插件通过一个根作用域的 `systemPrompt.context()` 动态提供者，以原运行时名称 `dsh-ai-feed-reminder:workspace-feed`（`interpolate: false`，默认 order `1000`）贡献文本；对不允许的会话/全局关闭时返回空串，宿主不会把它并入当前快照。宿主把它作为 user-role 的 runtime-context 快照；没有模型可见的 system-prompt 段落被改写。
 
 一个工作区有一份 feed 文件和一个提示文件时（2 项：1 条 feed 条目 + 1 个提示文件块），注入文本形如：
 
@@ -221,7 +257,7 @@
 
 边界行为：
 
-- **名单外零注册**：cwd 不在任何启用名单项下，或名单为空/缺失/损坏，或 `global.enabled: false` 时，不调用 `systemPrompt.context()`，该 agent 不产生任何提醒文本。即使那个工作区自己放了 `.dsh/wb-reminder.json`（旧的局部开关），也不会激活。
+- **名单外不注入**：cwd 不在任何启用名单项下、名单为空/缺失/损坏、`global.enabled: false`、工作区禁用或不注入、会话不在所选列表、或子代理会话时，提供者返回空串，该会话不产生任何提醒文本。即使那个工作区自己放了 `.dsh/wb-reminder.json`（旧的局部开关），也不会激活。
 - **没有事项不注入**：所有 feed 都缺失、为空文件或超过字节上限（且没有提示文件内容）时，`text()` 返回空串；非 schema 文本会作为纯文本提醒注入，不再被当作「无效」跳过。
 - **按 mtime 缓存**：每个 feed / 提示文件的 `mtimeMs` 和 `size` 相同就直接复用上次解析结果；变化了才重读。同一内容会得到完全相同的字符串，宿主只在文本内容变化时追加一条上下文更新。缓存只在内存里，不落盘。
 - **文件缺失或坏掉不会抛错**：统计、读文件、JSON 解析全都在容错分支里；坏文件就是没有可显示的事项，跳过原因会记日志（每条只记一次）。
@@ -230,20 +266,20 @@
 
 ## 插件配置
 
-`cordis.patch.yml` 里已经插入默认行：
+`cordis.patch.yml` 里已经插入默认行（注意 `id` 保留旧 Cordis 条目身份，`name` 是新包模块名）：
 
 ```yaml
 - insert:
     - id: dsh-ai-feed-reminder
-      name: dsh-ai-feed-reminder
+      name: dsh-blackpig-ai-feed-reminder
       config: {}
 ```
 
-需要调整时，可在 profile 的 `cordis.patch.yml` 覆盖该行（配置是整块替换）：
+需要调整时，可在 profile 的 `cordis.patch.yml` 覆盖该 `id` 的行（配置是整块替换）：
 
 ```yaml
 - id: dsh-ai-feed-reminder
-  name: dsh-ai-feed-reminder
+  name: dsh-blackpig-ai-feed-reminder
   config:
     allowlistFile: "C:/Users/you/.dsh/ai-feed-reminder.json"  # 可选，环境变量优先
     maxChars: 6000                 # 200..100000
@@ -259,22 +295,34 @@
 
 这是一个普通 bundle 包，靠 `package.json` 的 `dsh.bundle.patch` 指向本包自己的 `cordis.patch.yml`。安装到 profile 时需要：
 
-1. 包在 profile 的 `node_modules/dsh-ai-feed-reminder` 里可解析；
-2. profile 的 `package.json` 有对应依赖；
-3. `dsh.profile.bundles` 含 `dsh-ai-feed-reminder`（或者由宿主插件管理器以等效方式启用）。
+1. 包在 profile 的 `node_modules/dsh-blackpig-ai-feed-reminder` 里可解析；
+2. profile 的 `package.json` 的 `dependencies` 有 `dsh-blackpig-ai-feed-reminder`；
+3. `dsh.profile.bundles` 含 `dsh-blackpig-ai-feed-reminder`（或者由宿主插件管理器以等效方式启用）。
 
-推荐由 DSH 的 Plugins > Add plugin 或 `plugin_manager` 的 `install_bundle` 完成安装。安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。实测一些 DSH 宿主会检测 profile 变化并 HMR 热加载本插件，但这不是插件保证的行为；没有 HMR 时仍需重启。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。
+推荐由 DSH 的 Plugins > Add plugin 或 `plugin_manager` 的 `install_bundle` 完成安装；命令行等价方式为 `dsh plugin --profile desktop add <Release tgz URL>`（更多参数按宿主 `dsh plugin --help`）。仓库更名后，从新仓库 Release 的资产 URL 安装；例如 URL 形态为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/download/<tag>/<asset>.tgz`，以实际发布页为准。安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。
 
-插件激活时会先回填 `agents.list()` 里已经存在的 agent，再监听之后的 `agent/created`，并在 `agent/disposed` 或插件卸载时回收 scope。已有 agent 的回填只安装上下文注册，不会主动向会话投递消息。
+### 从旧包升级（重要）
+
+旧包名 `dsh-ai-feed-reminder` 和候选新包名 `dsh-blackpig-ai-feed-reminder` 不能同时安装。推荐按下面的顺序在**备份后**升级，整个过程不要改写旧名单文件：
+
+1. **先备份并核验**：profile 的 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`node_modules\.modules.yaml`、`node_modules\dsh-ai-feed-reminder\`（逐文件哈希），以及当前生效的名单文件 `~/.dsh/ai-feed-reminder.json`（或 `DSH_AI_FEED_REMINDER_CONFIG` / `allowlistFile` 指向的文件）和名单里每个工作区的 feed/提示文件。动态数据（feed、带 `.tags` 的看板文件、会话存储等）在升级前后都可能被其他进程更新，备份必须是**升级前即时读取并核对 mtime/大小/哈希的副本**，不能拿较旧的备份去覆盖并发更新后的文件。
+2. **移除旧包**：通过 DSH 插件管理器卸载旧包，或命令行 `dsh plugin --profile desktop remove dsh-ai-feed-reminder`。确认 `dependencies` 不再有旧名、`dsh.profile.bundles` 不再有旧名、`node_modules\dsh-ai-feed-reminder` 已移除。
+3. **安装新包**：用新仓库 Release 的 tgz URL 执行 `dsh plugin --profile desktop add <URL>` 或插件管理器安装。确认 `dependencies`、`bundles`、`node_modules` 三处只有新包 `dsh-blackpig-ai-feed-reminder`，落盘文件与 tgz 解包逐文件一致。安装后 `dsh.profile.bundles` 条数应与升级前相同（只是旧名替换为新名），其它插件不动。
+4. **核对旧 ID 兼容**：profile 的 `cordis.patch.yml` 不应新增另一条旧插件行；运行时只有一条 Cordis 条目 `id: dsh-ai-feed-reminder` 指向新包模块。启动或重载后确认插件只加载一份、没有重复注入。设置页仍是原来的全局名单路径，旧名单的字段和 `[]` 里的值不变，设置页读回后**不要点保存**就能看到原来的工作区、全局开关与预览。
+5. **失败时停止**：生产升级中若移除失败、安装失败、条数不符、旧 ID 不兼容或名单读回不一致，立即停止，**不要自动回滚、不要重启**，交由用户决定是否按备份恢复；任何恢复不得用旧备份覆盖并发的动态数据。
 
 ## 明确限制
 
-- **只提醒，不执行**：不消费、不修改、不“完成”任何 feed 条目，也不保存处理状态。待办是否处理由拿到提醒的模型/用户决定。
-- **非实时唤醒**：提醒只在下一次提示组装时进入模型上下文。空闲会话不会因此变忙；模型不再发请求时，工作台更新也不会自己触发一轮对话。
-- **不执行命令**：`feed` 只能是文件路径（绝对 / 相对工作区 / `~`）。UI 原型里的「命令输出」这一轮没有实现——插件不会 shell 出去跑任何程序；需要命令产出的内容请先由工作台写进文件。
-- **提醒数据不做持久化**：插件不为提醒另建数据库；宿主负责把 runtime-context 快照记入会话日志。插件重启后缓存重建。名单文件例外——它由设置页显式原子保存到 `~/.dsh/ai-feed-reminder.json`，不是运行期自动写入。
+- **只提醒，不执行**：不消费、不修改、不「完成」任何 feed 条目，也不保存处理状态。待办是否处理由拿到提醒的模型/用户决定。
+- **非实时唤醒**：提醒只在下一次提示组装时进入模型上下文。空闲会话不会因此变忙；模型不再发请求时，工作台更新也不会自己触发一轮对话，也不会补历史。
+- **不执行命令**：`feed` 只能是文件路径（绝对 / 相对工作区 / `~`）。插件不会 shell 出去跑任何程序；需要命令产出的内容请先由工作台写进文件。
+- **提醒数据不做持久化**：插件不为提醒另建数据库；宿主负责把 runtime-context 快照记入会话日志。插件重启后缓存重建。名单文件例外——它只由设置页显式原子保存到原 `~/.dsh/ai-feed-reminder.json`，不是运行期自动写入。
+- **会话范围是精确白名单**：`selected` 只认 `SessionHeader.id` 的完整精确字符串；空数组、未知 ID、相对/模糊匹配都不命中，绝不回退为全部会话。`all` 也只覆盖普通用户会话，子代理不注入。
+- **会话列表只取元数据**：设置页只显示当前工作区路径下的普通会话标题与短 ID，不读会话正文，不显示其它工作区的会话；手动完整 ID 仅用于精确匹配，不会验证其内容。
 - **任意文本/JSON**：任何可读文本文件都能当提醒；只有 `dsh-ai-feed/v1` 会按条目渲染，其它整段注入；不支持一个 feed 里嵌套多份文档。
 - **一个会话只命中一个工作区**：按「最深路径前缀胜出」选一条配置；`priority` 只在同一目录有两条配置时决定用哪条，不会把多个工作区拼在一起。
-- **新建时判定**：名单外已有的 agent 不会因名单后来加入而自动注册上下文；名单内已有 agent 的文本会按名单改动重算。之后改 cwd 也仅对已注册 agent 重算，不会凭空给未注册 agent 新增上下文。
 - 旧 `.dsh/wb-reminder.json` 不再作为开关，文件保留或删除由工作区所有者决定；本插件不读它。
 
+## 许可证
+
+MIT。原始 `LICENSE` 版权与许可全文原样保留，未做改写。
