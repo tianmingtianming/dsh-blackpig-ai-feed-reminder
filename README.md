@@ -6,7 +6,7 @@
 
 `黑猪ai提醒` 是一个通用的 DeepSeek Harness（DSH）Host-only 提醒插件：按一份**全局工作区名单**，给名单里的每个工作区读取它自己的「给 AI 的待办」（feed）和可选的**工作区提示文件**，在下一次自然组装提示词时，作为一条**只读、可撤回的运行时上下文**带给模型。它不注册工具、不拦截工具调用、不发网络请求、不执行命令、不写业务数据、不调用 `followup`/`steer`，也不唤醒空闲会话。
 
-本候选的主要能力：
+本包的主要能力：
 
 - **多工作区名单**：一份 `~/.dsh/ai-feed-reminder.json` 管所有工作区；每个工作区可单独配置 feed 来源、提示文件、标题、优先级、启停和注入开关。
 - **每个工作区可选提醒范围**：`sessionScope: "all"`（默认，兼容旧名单）覆盖该工作区所有普通会话；`sessionScope: "selected"` 只提醒 `sessionIds` 里精确列出的会话，可多选。空选择或未知范围不会放宽到全部会话。
@@ -14,7 +14,7 @@
 - **设置页**：DSH 设置里的 **黑猪ai提醒** 页面可以新增、编辑、启停、删除工作区，按工作区读取可选会话（显示标题 + 短 ID），支持搜索和手动完整会话 ID 兜底。
 - **只读上下文**：不读会话正文；会话列表只使用宿主 `sessionQuery` 的会话头和折叠标题元数据。明显凭据会被遮盖，文本受大小上限约束。
 
-本包版本号仍为 `1.3.0`（本次更名与功能升级不改变版本号，也不覆盖旧仓库的旧 Release）。包针对 `0.3.0-rc.x` 宿主编写，`engines.dsh` 为 `^0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
+本包版本号为 `1.3.1`。npm 上同一个版本号发布后不可重发、不可覆盖，所以每次发版都先升 `version`，再新建 annotated tag 和 GitHub Release，最后 `npm publish`。包针对 `0.3.0-rc.x` 宿主编写，`engines.dsh` 为 `^0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
 
 仓库目标地址（由原仓库 `tianmingtianming/dsh-ai-feed-reminder` 更名保留历史，目标名精确为 `tianmingtianming/dsh-blackpig-ai-feed-reminder`）：
 
@@ -299,11 +299,21 @@ https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder
 2. profile 的 `package.json` 的 `dependencies` 有 `dsh-blackpig-ai-feed-reminder`；
 3. `dsh.profile.bundles` 含 `dsh-blackpig-ai-feed-reminder`（或者由宿主插件管理器以等效方式启用）。
 
-推荐由 DSH 的 Plugins > Add plugin 或 `plugin_manager` 的 `install_bundle` 完成安装；命令行等价方式为 `dsh plugin --profile desktop add <Release tgz URL>`（更多参数按宿主 `dsh plugin --help`）。仓库更名后，从新仓库 Release 的资产 URL 安装；例如 URL 形态为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/download/<tag>/<asset>.tgz`，以实际发布页为准。安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。
+推荐由 DSH 的 Plugins > Add plugin 或 `plugin_manager` 的 `install_bundle` 完成安装。主安装源是 npm：
+
+```text
+dsh plugin --profile desktop add dsh-blackpig-ai-feed-reminder
+```
+
+版本发布后 24 小时内，包管理器可能还选不到最新版；这时显式写版本号，例如 `dsh plugin --profile desktop add dsh-blackpig-ai-feed-reminder@1.3.1`（更多参数按宿主 `dsh plugin --help`）。包的 npm 页面是 `https://www.npmjs.com/package/dsh-blackpig-ai-feed-reminder`。
+
+也可以直接从 GitHub Release 的 tgz 安装：本版 Release 页面为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/tag/v1.3.1`，本版资产为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/download/v1.3.1/dsh-blackpig-ai-feed-reminder-1.3.1.tgz`。无论从 npm 还是从 Release 安装，都只替换已安装的包目录，不会改动 `~/.dsh/ai-feed-reminder.json` 名单，也不会改动名单里引用的 feed 或提示文件。
+
+安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。
 
 ### 从旧包升级（重要）
 
-旧包名 `dsh-ai-feed-reminder` 和候选新包名 `dsh-blackpig-ai-feed-reminder` 不能同时安装。推荐按下面的顺序在**备份后**升级，整个过程不要改写旧名单文件：
+旧包名 `dsh-ai-feed-reminder` 和新包名 `dsh-blackpig-ai-feed-reminder` 不能同时安装。推荐按下面的顺序在**备份后**升级，整个过程不要改写旧名单文件：
 
 1. **先备份并核验**：profile 的 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`node_modules\.modules.yaml`、`node_modules\dsh-ai-feed-reminder\`（逐文件哈希），以及当前生效的名单文件 `~/.dsh/ai-feed-reminder.json`（或 `DSH_AI_FEED_REMINDER_CONFIG` / `allowlistFile` 指向的文件）和名单里每个工作区的 feed/提示文件。动态数据（feed、带 `.tags` 的看板文件、会话存储等）在升级前后都可能被其他进程更新，备份必须是**升级前即时读取并核对 mtime/大小/哈希的副本**，不能拿较旧的备份去覆盖并发更新后的文件。
 2. **移除旧包**：通过 DSH 插件管理器卸载旧包，或命令行 `dsh plugin --profile desktop remove dsh-ai-feed-reminder`。确认 `dependencies` 不再有旧名、`dsh.profile.bundles` 不再有旧名、`node_modules\dsh-ai-feed-reminder` 已移除。
