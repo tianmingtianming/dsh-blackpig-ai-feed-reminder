@@ -15,7 +15,7 @@
 - **设置页**：DSH 设置里的 **黑猪ai提醒** 页面可以即时新增、编辑、启停、删除工作区，修改提醒范围，按工作区读取可选会话（显示标题 + 短 ID），支持搜索和手动完整会话 ID 兜底。
 - **只读上下文**：不读会话正文；会话列表只使用宿主 `sessionQuery` 的会话头和折叠标题元数据。明显凭据会被遮盖，文本受大小上限约束。
 
-本包版本号为 `1.3.2`。npm 上同一个版本号发布后不可重发、不可覆盖，所以每次发版都先升 `version`，再新建 annotated tag 和 GitHub Release，最后 `npm publish`。包针对 `0.3.0-rc.x` 宿主编写，`engines.dsh` 为 `^0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
+本包版本号为 `1.3.3`。npm 上同一个版本号发布后不可重发、不可覆盖，所以每次发版都先升 `version`，再新建 annotated tag 和 GitHub Release，最后 `npm publish`。包面向 `0.3.0-rc.2` 及以上宿主编写，`engines.dsh` 为 `>=0.3.0-rc.2`（2026-12-18 实测宿主 `0.3.0-rc.4`）。
 
 仓库目标地址（由原仓库 `tianmingtianming/dsh-ai-feed-reminder` 更名保留历史，目标名精确为 `tianmingtianming/dsh-blackpig-ai-feed-reminder`）：
 
@@ -204,7 +204,7 @@ https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder
 - `maxChars`（200–100000，默认 6000）整段提醒的总字数上限。
 - `maxTextChars`（200–100000，默认 4000）每个纯文本文件最多带入多少字。
 - `maxFeedBytes`（1024–16777216，默认 1048576，即 1 MiB）单个提醒文件的最大字节数；超过就跳过该文件。
-- 不写某个上限时，运行时直接用上面的内置默认值（插件 config 不参与上限）。无效数值在运行时被忽略（回落默认）；在设置页里会报错并阻止这次保存。设置页保存时始终写出全部 4 个实际上限。
+- 不写某个上限时，运行时直接用上面的内置默认值（插件 config 不参与上限）。运行时里，缺失或非数字的值回落默认值，数值超出范围会被夹到允许的上下限；在设置页里，超出范围或非整数会报错并阻止这次保存。设置页保存时始终写出全部 4 个实际上限。
 
 ## 设置页（黑猪 ai 提醒）
 
@@ -273,11 +273,11 @@ https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder
 dsh plugin --profile desktop add dsh-blackpig-ai-feed-reminder
 ```
 
-版本发布后 24 小时内，包管理器可能还选不到最新版；这时显式写版本号，例如 `dsh plugin --profile desktop add dsh-blackpig-ai-feed-reminder@1.3.2`（更多参数按宿主 `dsh plugin --help`）。包的 npm 页面是 `https://www.npmjs.com/package/dsh-blackpig-ai-feed-reminder`。
+版本发布后 24 小时内，包管理器可能还选不到最新版；这时显式写版本号，例如 `dsh plugin --profile desktop add dsh-blackpig-ai-feed-reminder@1.3.3`（更多参数按宿主 `dsh plugin --help`）。包的 npm 页面是 `https://www.npmjs.com/package/dsh-blackpig-ai-feed-reminder`。
 
-也可以直接从 GitHub Release 的 tgz 安装：本版 Release 页面为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/tag/v1.3.2`，本版资产为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/download/v1.3.2/dsh-blackpig-ai-feed-reminder-1.3.2.tgz`。无论从 npm 还是从 Release 安装，都只替换已安装的包目录，不会改动 `~/.dsh/ai-feed-reminder.json` 名单，也不会改动名单里引用的提醒文件。
+也可以直接从 GitHub Release 的 tgz 安装：本版 Release 页面为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/tag/v1.3.3`，本版资产为 `https://github.com/tianmingtianming/dsh-blackpig-ai-feed-reminder/releases/download/v1.3.3/dsh-blackpig-ai-feed-reminder-1.3.3.tgz`。无论从 npm 还是从 Release 安装，都只替换已安装的包目录，不会改动 `~/.dsh/ai-feed-reminder.json` 名单，也不会改动名单里引用的提醒文件。
 
-安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。升级到 1.3.2 时，请确认名单已经使用本文的新结构；本版不会识别旧格式。
+安装器/当前宿主什么时候重新组合配置由 DSH 决定：**插件本身不会重启宿主、不会主动加载自己，也不会调用 `agent.followup()` / `steer()` 去唤醒会话。** 若当前进程尚未加载本插件，需要重启 DSH（或由宿主完成一次 profile 重组）之后才会生效；何时重启由用户/协调者决定。桌面版 DSH 没有常驻刷新按钮：**关掉整个 DSH 窗口再重新打开**即可。升级到 1.3.3 时，请确认名单已经使用本文的新结构；本版不会识别旧格式。
 
 ### 从旧包升级（重要）
 
