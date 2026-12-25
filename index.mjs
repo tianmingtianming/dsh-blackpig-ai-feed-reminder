@@ -12,9 +12,9 @@
  *     on every natural prompt assembly, so a session created while a switch
  *     was off, added to the list later, or ticked in the settings page can
  *     start or stop receiving reminders without a new session or reload;
- *   - it returns an empty string for the global-off state, disabled or
- *     non-injecting workspaces, workspaces without feeds/prompt, unmatched
- *     session selections, and subagent child sessions;
+ *   - it returns an empty string for the global-off state, disabled
+ *     workspaces, workspaces without files, unmatched session selections, and
+ *     subagent child sessions;
  *   - it never wakes an idle session, never backfills old turns, and never
  *     registers a tool, shell, network, or business-data writer.
  */
@@ -104,9 +104,9 @@ export function apply(ctx, config = {}) {
     const allowlist = readAllowlistFile(options.allowlistPath, allowlistCache)
     if (allowlist.global.enabled === false) return null
     const entry = findAllowlistEntry(allowlist.workspaces, cwd)
-    if (entry === null || entry.enabled !== true || entry.inject === false) return null
+    if (entry === null || entry.enabled !== true) return null
     if (!sessionMatchesEntry(entry, header)) return null
-    if (entry.feeds.length === 0 && entry.prompt === null) return null
+    if (entry.files.length === 0) return null
     return { entry, global: allowlist.global }
   }
 
@@ -126,15 +126,15 @@ export function apply(ctx, config = {}) {
       if (workspace === null) return ''
       return buildReminderText({
         enabled: true,
-        title: workspace.entry.title,
-        feeds: workspace.entry.feeds,
-        prompt: workspace.entry.prompt,
+        name: workspace.entry.name,
+        files: workspace.entry.files,
         path: workspace.entry.path,
       }, {
-        ...options,
+        // Limits come only from the allowlist `global` block (defaults when
+        // absent); plugin-level limit config no longer exists.
         ...workspace.global.limits,
-        // Skipped feeds and a missing/empty prompt file are logged once per
-        // message instead of failing the whole reminder.
+        // Skipped files are logged once per message instead of failing the
+        // whole reminder.
         onSkip: (message) => warn(message),
       }, feedCache)
     } catch (error) {
@@ -188,8 +188,6 @@ export function apply(ctx, config = {}) {
           const handler = createSettingsHttpHandler({
             filePath: options.allowlistPath,
             token: settingsToken,
-            maxFeedBytes: options.maxFeedBytes,
-            maxTextChars: options.maxTextChars,
             listSessions: listWorkspaceSessions,
           })
           const routeDispose = webServer.register({

@@ -5,468 +5,475 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const { useCallback, useEffect, useMemo, useState } = React
 
-    const CSS = [
-      '[data-dsh-afr]{color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px}',
-      '[data-dsh-afr] *{box-sizing:border-box}',
-      '[data-dsh-afr] .afr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 18px}',
-      '[data-dsh-afr] .afr-title{margin:0;font-size:18px;line-height:26px;font-weight:650}',
-      '[data-dsh-afr] .afr-sub{margin:4px 0 0;font-size:12px;line-height:19px;color:var(--dsw-alias-label-tertiary)}',
-      '[data-dsh-afr] .afr-path{margin:12px 0 18px;padding:9px 11px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
-      '[data-dsh-afr] .afr-notice{padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}',
-      '[data-dsh-afr] .afr-notice.is-warn{border-color:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-state-warn-primary)}',
-      '[data-dsh-afr] .afr-notice.is-ok{border-color:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-state-success-primary)}',
-      '[data-dsh-afr] .afr-notice.is-error{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}',
-      '[data-dsh-afr] .afr-notice ul{margin:6px 0 0;padding-left:18px}',
-      '[data-dsh-afr] .afr-empty{padding:26px 16px;text-align:center;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;color:var(--dsw-alias-label-tertiary)}',
-      '[data-dsh-afr] .afr-card{margin:0 0 14px;padding:16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}',
-      '[data-dsh-afr] .afr-card.is-off{opacity:.72}',
-      '[data-dsh-afr] .afr-card.is-folded{border-style:dashed}',
-      '[data-dsh-afr] .afr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}',
-      '[data-dsh-afr] .afr-row-tight{margin-bottom:6px}',
-      '[data-dsh-afr] .afr-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}',
-      '[data-dsh-afr] .afr-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
-      '[data-dsh-afr] .afr-field{display:flex;flex-direction:column;gap:5px;min-width:0}',
-      '[data-dsh-afr] .afr-label{font-size:12px;color:var(--dsw-alias-label-secondary)}',
-      '[data-dsh-afr] .afr-hint{margin:0;font-size:11px;line-height:17px;color:var(--dsw-alias-label-tertiary)}',
-      '[data-dsh-afr] .afr-input{width:100%;height:34px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:inherit;font:inherit;font-size:12px;outline:none}',
-      '[data-dsh-afr] .afr-input:focus{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-brand-primary) 15%,transparent)}',
-      '[data-dsh-afr] .afr-input::placeholder{color:var(--dsw-alias-label-caption)}',
-      '[data-dsh-afr] .afr-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}',
-      '[data-dsh-afr] .afr-feeds{margin-top:12px}',
-      '[data-dsh-afr] .afr-feed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:6px}',
-      '[data-dsh-afr] .afr-feed-wrap{min-width:0}',
-      '[data-dsh-afr] .afr-feed-block{margin-top:8px;padding:8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px}',
-      '[data-dsh-afr] .afr-feed-block .afr-feed-row{margin-top:0}',
-      '[data-dsh-afr] .afr-feed-meta{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;margin-top:6px}',
-      '[data-dsh-afr] select.afr-input{cursor:pointer}',
-      '[data-dsh-afr] .afr-preview{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;margin-top:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
-      '[data-dsh-afr] .afr-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);font-size:10px;line-height:16px;white-space:nowrap}',
-      '[data-dsh-afr] .afr-badge.is-ok{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}',
-      '[data-dsh-afr] .afr-badge.is-error{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}',
-      '[data-dsh-afr] .afr-badge.is-warn{color:var(--dsw-alias-state-warn-primary);border-color:var(--dsw-alias-state-warn-primary)}',
-      '[data-dsh-afr] .afr-badge.is-quiet{color:var(--dsw-alias-label-tertiary)}',
-      '[data-dsh-afr] .afr-preview-snippet{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '[data-dsh-afr] .afr-btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}',
-      '[data-dsh-afr] .afr-btn:hover{background:var(--dsw-alias-bg-layer-2)}',
-      '[data-dsh-afr] .afr-btn:disabled{opacity:.45;cursor:default}',
-      '[data-dsh-afr] .afr-btn-primary{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,#fff)}',
-      '[data-dsh-afr] .afr-btn-primary:hover{filter:brightness(1.05);background:var(--dsw-alias-brand-primary)}',
-      '[data-dsh-afr] .afr-btn-danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}',
-      '[data-dsh-afr] .afr-btn-ghost{border-color:transparent;color:var(--dsw-alias-label-secondary)}',
-      '[data-dsh-afr] .afr-btn-small{height:26px;padding:0 9px;font-size:11px}',
-      '[data-dsh-afr] .afr-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}',
-      '[data-dsh-afr] .afr-spacer{flex:1}',
-      '[data-dsh-afr] .afr-switch{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none}',
-      '[data-dsh-afr] .afr-switch input{accent-color:var(--dsw-alias-brand-primary);width:15px;height:15px}',
-      '[data-dsh-afr] .afr-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l1);display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
-      '[data-dsh-afr] .afr-note{margin:10px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:19px}',
-      '[data-dsh-afr] .afr-loading{padding:28px 0;color:var(--dsw-alias-label-tertiary);text-align:center}',
-      '[data-dsh-afr] .afr-ws-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}',
-      '[data-dsh-afr] .afr-ws-name{font-size:14px;font-weight:650;line-height:22px}',
-      '[data-dsh-afr] .afr-ws-badges{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:8px;vertical-align:2px}',
-      '[data-dsh-afr] .afr-ws-path{margin:2px 0 0;font-size:11px;line-height:17px;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}',
-      '[data-dsh-afr] .afr-ws-controls{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}',
-      '[data-dsh-afr] .afr-src{margin-top:12px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}',
-      '[data-dsh-afr] .afr-src-line{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;line-height:19px}',
-      '[data-dsh-afr] .afr-src-path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}',
-      '[data-dsh-afr] .afr-session-list{margin-top:8px;max-height:220px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:6px}',
-      '[data-dsh-afr] .afr-session-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;line-height:18px}',
-      '[data-dsh-afr] .afr-session-item:hover{background:var(--dsw-alias-bg-layer-2)}',
-      '[data-dsh-afr] .afr-session-item input{accent-color:var(--dsw-alias-brand-primary);width:15px;height:15px;flex:none}',
-      '[data-dsh-afr] .afr-session-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}',
-      '[data-dsh-afr] .afr-session-manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}',
-      '[data-dsh-afr] .afr-session-manual .afr-input{flex:1;min-width:220px}',
-      '[data-dsh-afr] .afr-session-missing{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}',
-      '[data-dsh-afr] .afr-modal-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto;background:rgba(20,30,48,.42)}',
-      '[data-dsh-afr] .afr-modal{width:min(100%,720px);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-2,Canvas);box-shadow:0 18px 52px rgba(12,24,44,.24);overflow:hidden}',
-      '[data-dsh-afr] .afr-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px}',
-      '[data-dsh-afr] .afr-modal-title{margin:0;font-size:15px;font-weight:650;line-height:23px}',
-      '[data-dsh-afr] .afr-modal-body{padding:0 18px 14px;display:flex;flex-direction:column;gap:12px}',
-      '[data-dsh-afr] .afr-modal-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}',
-      '@media(max-width:760px){[data-dsh-afr] .afr-grid{grid-template-columns:1fr}[data-dsh-afr] .afr-grid-3{grid-template-columns:1fr}[data-dsh-afr] .afr-head{flex-direction:column}[data-dsh-afr] .afr-ws-head{flex-direction:column}}',
-    ].join('')
+    const TOKEN_HEADER = 'x-dsh-ai-feed-reminder-token'
+    const DEFAULT_NAME = '工作区监督台'
+    const DEFAULT_FEED_PATH = 'workspace/workbench/ai-feed.json'
+    const DEFAULT_MAX_ITEMS = 30
+    const DEFAULT_MAX_CHARS = 6000
+    const DEFAULT_MAX_TEXT_CHARS = 4000
+    const DEFAULT_MAX_FEED_BYTES = 1048576
 
-    const FEED_MODES = [
-      { value: 'auto', label: '自动识别（推荐）' },
-      { value: 'structured', label: '按标准待办列表读（每条有标题/详情/建议）' },
-      { value: 'text', label: '整篇当一段提醒（不当列表）' },
-    ]
-    const PRIORITY_OPTIONS = [
-      { value: 'high', label: '最高 · 有空位先放' },
-      { value: 'normal', label: '普通' },
-      { value: 'low', label: '较低 · 有余位再放' },
-    ]
-    const PRIORITY_TEXT = { high: '优先级：最高', normal: '优先级：普通', low: '优先级：较低' }
+    const CSS = `
+[data-dsh-afr]{--afr-bg:#f5f6f7;--afr-card:#ffffff;--afr-border:#e6e8eb;--afr-border-soft:#f0f1f3;--afr-text:#1f2328;--afr-text-2:#4b5563;--afr-muted:#6b7280;--afr-faint:#9ca3af;--afr-green:#16a34a;--afr-red:#dc2626;--afr-amber:#d97706;--afr-black:#000000;--afr-mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,Menlo,monospace;background:var(--afr-bg);color:var(--afr-text);font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+[data-dsh-afr] *,[data-dsh-afr] *::before,[data-dsh-afr] *::after{box-sizing:border-box}
+[data-dsh-afr] button,[data-dsh-afr] input{font:inherit}
+[data-dsh-afr] .afr-page{max-width:900px;margin:0 auto;padding:38px 24px 44px}
+[data-dsh-afr] .afr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+[data-dsh-afr] .afr-title{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.01em}
+[data-dsh-afr] .afr-sub{margin:5px 0 0;font-size:13px;line-height:20px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-master{display:flex;align-items:center;gap:9px;flex:none;padding-top:4px;font-size:13px;line-height:20px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-master-state{color:#374151;min-width:3em}
+[data-dsh-afr] .afr-switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+[data-dsh-afr] .afr-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+[data-dsh-afr] .afr-switch-track{position:relative;display:inline-block;flex:none;width:34px;height:20px;border-radius:999px;background:#d5d8dd;transition:background .18s ease}
+[data-dsh-afr] .afr-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.2);transition:transform .18s ease}
+[data-dsh-afr] .afr-switch input:checked + .afr-switch-track{background:var(--afr-green)}
+[data-dsh-afr] .afr-switch input:checked + .afr-switch-track::after{transform:translateX(14px)}
+[data-dsh-afr] .afr-switch input:focus-visible + .afr-switch-track{outline:2px solid var(--afr-black);outline-offset:2px}
+[data-dsh-afr] .afr-switch input:disabled + .afr-switch-track{opacity:.55}
+[data-dsh-afr] .afr-switch-text{font-size:12px;line-height:20px;color:#4b5563;white-space:nowrap}
+[data-dsh-afr] .afr-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 14px;border:1px solid #e2e5e9;border-radius:9px;background:#fff;color:#374151;font-size:13px;line-height:1;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+[data-dsh-afr] .afr-btn:hover{background:#f9fafb;border-color:#d7dbe0}
+[data-dsh-afr] .afr-btn:active{background:#f3f4f6}
+[data-dsh-afr] .afr-btn:focus-visible{outline:2px solid var(--afr-black);outline-offset:2px}
+[data-dsh-afr] .afr-btn:disabled{opacity:.5;cursor:default}
+[data-dsh-afr] .afr-btn-primary{border-color:#000;background:#000;color:#fff}
+[data-dsh-afr] .afr-btn-primary:hover{border-color:#1c1c1c;background:#1c1c1c}
+[data-dsh-afr] .afr-btn-primary:active{background:#000}
+[data-dsh-afr] .afr-btn-sm{height:34px;padding:0 12px}
+[data-dsh-afr] .afr-btn-danger{border-color:#f1c4c4;background:#fff;color:var(--afr-red)}
+[data-dsh-afr] .afr-btn-danger:hover{border-color:#eaa9a9;background:#fef2f2}
+[data-dsh-afr] .afr-text-btn{border:0;background:none;padding:4px 6px;border-radius:6px;font-size:12.5px;line-height:20px;color:var(--afr-muted);white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease}
+[data-dsh-afr] .afr-text-btn:hover{background:#f3f4f6;color:var(--afr-text)}
+[data-dsh-afr] .afr-text-btn.afr-danger:hover{background:#fef2f2;color:var(--afr-red)}
+[data-dsh-afr] .afr-text-btn:focus-visible{outline:2px solid var(--afr-black);outline-offset:1px}
+[data-dsh-afr] .afr-text-btn:disabled{opacity:.5;cursor:default}
+[data-dsh-afr] .afr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 14px}
+[data-dsh-afr] .afr-summary{margin:0;font-size:13px;line-height:20px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-summary.is-warn{color:var(--afr-amber)}
+[data-dsh-afr] .afr-toolbar-actions{display:flex;align-items:center;gap:8px;flex:none}
+[data-dsh-afr] .afr-cards{display:flex;flex-direction:column;gap:12px}
+[data-dsh-afr] .afr-card{padding:18px 20px;background:var(--afr-card);border:1px solid var(--afr-border);border-radius:12px;transition:background .18s ease,border-color .18s ease}
+[data-dsh-afr] .afr-card:hover{border-color:#dcdfe4}
+[data-dsh-afr] .afr-ws-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+[data-dsh-afr] .afr-ws-ident{min-width:0}
+[data-dsh-afr] .afr-ws-name{margin:0;font-size:15px;line-height:22px;font-weight:600;color:var(--afr-text)}
+[data-dsh-afr] .afr-ws-path{margin-top:3px;font-family:var(--afr-mono);font-size:12px;line-height:18px;color:var(--afr-muted);overflow-wrap:anywhere}
+[data-dsh-afr] .afr-ws-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:2px 3px;flex:none;padding-top:1px}
+[data-dsh-afr] .afr-ws-actions .afr-switch{margin-right:7px}
+[data-dsh-afr] .afr-ws-actions .afr-switch-text{min-width:3em}
+[data-dsh-afr] .afr-ws-body{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+[data-dsh-afr] .afr-meta-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:22px;font-size:13px;line-height:20px}
+[data-dsh-afr] .afr-meta-label{flex:none;width:58px;font-size:12px;line-height:20px;color:var(--afr-faint)}
+[data-dsh-afr] .afr-meta-value{color:var(--afr-text-2)}
+[data-dsh-afr] .afr-code{display:inline-block;max-width:100%;padding:2px 7px;border-radius:6px;background:#f5f6f8;color:#3f4650;font-family:var(--afr-mono);font-size:12px;line-height:18px;overflow-wrap:anywhere}
+[data-dsh-afr] .afr-more{font-size:12px;line-height:18px;color:var(--afr-faint);white-space:nowrap}
+[data-dsh-afr] .afr-badge{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;font-size:11px;line-height:1;white-space:nowrap}
+[data-dsh-afr] .afr-badge.ok{color:var(--afr-green);background:#ecfdf3}
+[data-dsh-afr] .afr-badge.err{color:var(--afr-red);background:#fef2f2}
+[data-dsh-afr] .afr-status{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid var(--afr-border-soft);font-size:13px;line-height:20px;color:var(--afr-text-2)}
+[data-dsh-afr] .afr-dot{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%}
+[data-dsh-afr] .afr-dot.ok{background:var(--afr-green)}
+[data-dsh-afr] .afr-dot.off{background:#c3c7ce}
+[data-dsh-afr] .afr-dot.err{background:var(--afr-red)}
+[data-dsh-afr] .afr-card.is-off{background:#fbfbfc}
+[data-dsh-afr] .afr-card.is-off .afr-ws-name,[data-dsh-afr] .afr-card.is-off .afr-ws-path,[data-dsh-afr] .afr-card.is-off .afr-meta-value,[data-dsh-afr] .afr-card.is-off .afr-code,[data-dsh-afr] .afr-card.is-off .afr-status,[data-dsh-afr] .afr-card.is-off .afr-more,[data-dsh-afr] .afr-card.is-off .afr-ws-actions .afr-switch-text{color:var(--afr-faint)}
+[data-dsh-afr] .afr-card.is-off .afr-meta-label{color:#c1c6ce}
+[data-dsh-afr] .afr-card.is-off .afr-badge{display:none}
+[data-dsh-afr] .afr-advanced{margin-top:18px;background:var(--afr-card);border:1px solid var(--afr-border);border-radius:12px}
+[data-dsh-afr] .afr-advanced > summary{display:flex;align-items:center;gap:9px;padding:14px 18px;list-style:none;font-size:13px;line-height:20px;font-weight:500;color:var(--afr-text-2);cursor:pointer;user-select:none}
+[data-dsh-afr] .afr-advanced > summary::-webkit-details-marker{display:none}
+[data-dsh-afr] .afr-advanced > summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid #aab0b9;border-bottom:1.5px solid #aab0b9;transform:rotate(-45deg);transition:transform .16s ease}
+[data-dsh-afr] .afr-advanced[open] > summary::before{transform:rotate(45deg)}
+[data-dsh-afr] .afr-advanced > summary:hover{color:var(--afr-text)}
+[data-dsh-afr] .afr-advanced > summary:focus-visible{outline:2px solid var(--afr-black);outline-offset:-3px;border-radius:12px}
+[data-dsh-afr] .afr-advanced[open] > summary{border-bottom:1px solid var(--afr-border-soft)}
+[data-dsh-afr] .afr-adv-body{padding:16px 18px 18px}
+[data-dsh-afr] .afr-adv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+[data-dsh-afr] .afr-adv-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+[data-dsh-afr] .afr-adv-label{font-size:12px;line-height:18px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-unit-input{display:flex;align-items:center;height:36px;border:1px solid #e2e5e9;border-radius:8px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+[data-dsh-afr] .afr-unit-input:hover{border-color:#cfd4da}
+[data-dsh-afr] .afr-unit-input:focus-within{border-color:var(--afr-black);box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+[data-dsh-afr] .afr-unit-input input{flex:1;min-width:0;height:100%;padding:0 4px 0 11px;border:0;outline:none;background:transparent;color:var(--afr-text);font-size:13px;-moz-appearance:textfield;appearance:textfield}
+[data-dsh-afr] .afr-unit-input input::-webkit-outer-spin-button,[data-dsh-afr] .afr-unit-input input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+[data-dsh-afr] .afr-unit-input input:disabled{opacity:.6}
+[data-dsh-afr] .afr-unit{flex:none;padding:0 11px 0 4px;font-size:12px;color:var(--afr-faint);white-space:nowrap}
+[data-dsh-afr] .afr-adv-note{margin:12px 0 0;font-size:12px;line-height:19px;color:var(--afr-faint)}
+[data-dsh-afr] .afr-adv-note + .afr-adv-note{margin-top:3px}
+[data-dsh-afr] .afr-foot{margin:22px 0 0;font-size:12px;line-height:1.9;color:var(--afr-faint)}
+[data-dsh-afr] .afr-empty{padding:26px 16px;text-align:center;border:1px dashed #d9dde3;border-radius:12px;color:var(--afr-faint);font-size:13px}
+[data-dsh-afr] .afr-loading{padding:8px 2px 14px;color:var(--afr-faint);font-size:13px}
+[data-dsh-afr] .afr-error{margin:0 0 14px;padding:12px 14px;border:1px solid #f2c7c7;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:13px;line-height:20px}
+[data-dsh-afr] .afr-error ul{margin:0;padding-left:18px}
+[data-dsh-afr] .afr-error li + li{margin-top:3px}
+[data-dsh-afr] .afr-modal-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:64px 16px 40px;overflow-y:auto;background:rgba(17,24,39,.46)}
+[data-dsh-afr] .afr-modal{width:560px;max-width:100%;margin:0 auto;flex:none;background:#fff;border:1px solid rgba(17,24,39,.06);border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.24)}
+[data-dsh-afr] .afr-modal-sm{width:460px}
+[data-dsh-afr] .afr-modal-head{padding:20px 22px 0}
+[data-dsh-afr] .afr-modal-title{margin:0;font-size:17px;line-height:24px;font-weight:600;color:var(--afr-text)}
+[data-dsh-afr] .afr-modal-body{display:flex;flex-direction:column;gap:16px;padding:16px 22px 18px}
+[data-dsh-afr] .afr-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--afr-border-soft)}
+[data-dsh-afr] .afr-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+[data-dsh-afr] .afr-field-label{font-size:13px;line-height:20px;font-weight:500;color:#374151}
+[data-dsh-afr] .afr-hint{margin:0;font-size:12px;line-height:18px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-input{width:100%;height:36px;padding:0 11px;border:1px solid #e2e5e9;border-radius:8px;background:#fff;color:var(--afr-text);font-size:13px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+[data-dsh-afr] .afr-input:hover{border-color:#cfd4da}
+[data-dsh-afr] .afr-input:focus{border-color:var(--afr-black);box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+[data-dsh-afr] .afr-input::placeholder{color:#b7bdc6}
+[data-dsh-afr] .afr-input:disabled{opacity:.6}
+[data-dsh-afr] .afr-mono{font-family:var(--afr-mono);font-size:12px}
+[data-dsh-afr] .afr-feed-rows{display:flex;flex-direction:column;gap:8px}
+[data-dsh-afr] .afr-feed-row{display:flex;align-items:center;gap:8px}
+[data-dsh-afr] .afr-feed-row .afr-input{flex:1;min-width:0}
+[data-dsh-afr] .afr-add-btn{align-self:flex-start;padding:1px 0;border:0;border-radius:4px;background:none;font-size:12.5px;line-height:20px;color:#4b5563;cursor:pointer}
+[data-dsh-afr] .afr-add-btn:hover{color:var(--afr-text)}
+[data-dsh-afr] .afr-add-btn:focus-visible{outline:2px solid var(--afr-black);outline-offset:2px}
+[data-dsh-afr] .afr-add-btn:disabled{opacity:.5;cursor:default}
+[data-dsh-afr] .afr-radio-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;padding:1px 0 2px}
+[data-dsh-afr] .afr-radio{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:20px;color:#374151;cursor:pointer}
+[data-dsh-afr] .afr-radio input{flex:none;width:15px;height:15px;margin:0;accent-color:var(--afr-black);cursor:pointer}
+[data-dsh-afr] .afr-radio input:disabled{cursor:default}
+[data-dsh-afr] .afr-session-panel{display:flex;flex-direction:column;gap:9px}
+[data-dsh-afr] .afr-session-panel .afr-input{height:34px}
+[data-dsh-afr] .afr-session-list{border:1px solid #eceef1;border-radius:10px;overflow:hidden}
+[data-dsh-afr] .afr-session-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid #f3f4f6;background:#fff;cursor:pointer}
+[data-dsh-afr] .afr-session-item:last-child{border-bottom:0}
+[data-dsh-afr] .afr-session-item:hover{background:#fafbfc}
+[data-dsh-afr] .afr-session-item input{flex:none;width:15px;height:15px;margin:0;accent-color:var(--afr-black);cursor:pointer}
+[data-dsh-afr] .afr-session-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:20px;color:#374151}
+[data-dsh-afr] .afr-session-id{flex:none;color:var(--afr-faint);font-family:var(--afr-mono);font-size:11.5px;line-height:20px}
+[data-dsh-afr] .afr-session-summary{margin:0;font-size:12px;line-height:18px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-manual{font-size:12px}
+[data-dsh-afr] .afr-manual > summary{display:inline-flex;align-items:center;gap:6px;padding:2px 0;list-style:none;font-size:12px;line-height:20px;color:var(--afr-muted);border-radius:4px;cursor:pointer;user-select:none}
+[data-dsh-afr] .afr-manual > summary::-webkit-details-marker{display:none}
+[data-dsh-afr] .afr-manual > summary::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid #b3b9c2;border-bottom:1.5px solid #b3b9c2;transform:rotate(-45deg);transition:transform .16s ease}
+[data-dsh-afr] .afr-manual[open] > summary::before{transform:rotate(45deg)}
+[data-dsh-afr] .afr-manual > summary:hover{color:var(--afr-text)}
+[data-dsh-afr] .afr-manual > summary:focus-visible{outline:2px solid var(--afr-black);outline-offset:2px}
+[data-dsh-afr] .afr-manual-body{display:flex;align-items:center;gap:8px;margin-top:8px}
+[data-dsh-afr] .afr-manual-body .afr-input{flex:1;min-width:0;height:34px}
+[data-dsh-afr] .afr-switch.afr-switch-alone{margin-top:1px}
+[data-dsh-afr] .afr-switch.afr-switch-alone .afr-switch-text{font-size:13px;color:#374151}
+[data-dsh-afr] .afr-path-box{padding:10px 12px;border:1px solid var(--afr-border);border-radius:10px;background:#fbfbfc;font-size:13px;line-height:20px;color:var(--afr-text-2);overflow-wrap:anywhere}
+[data-dsh-afr] .afr-path-box .afr-mono{font-size:12px;color:var(--afr-muted)}
+[data-dsh-afr] .afr-toast{position:fixed;left:50%;bottom:34px;z-index:80;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:#111827;color:#fff;font-size:13px;line-height:20px;white-space:nowrap;box-shadow:0 12px 32px rgba(15,23,42,.22);opacity:0;transform:translate(-50%,10px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+[data-dsh-afr] .afr-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){
+[data-dsh-afr] .afr-page{padding:28px 16px 36px}
+[data-dsh-afr] .afr-head{flex-direction:column;gap:14px}
+[data-dsh-afr] .afr-master{padding-top:0}
+[data-dsh-afr] .afr-toolbar{flex-direction:column;align-items:stretch;gap:12px}
+[data-dsh-afr] .afr-toolbar-actions{width:100%}
+[data-dsh-afr] .afr-toolbar-actions .afr-btn{flex:1}
+[data-dsh-afr] .afr-ws-head{flex-direction:column;gap:10px}
+[data-dsh-afr] .afr-ws-actions{justify-content:flex-start;padding-top:0}
+[data-dsh-afr] .afr-adv-grid{grid-template-columns:1fr}
+[data-dsh-afr] .afr-modal-layer{padding:24px 12px}
+}
+`
+
     const LIMIT_FIELDS = [
-      { key: 'maxItems', label: '每轮最多说几条', unit: '条', placeholder: '30', hint: '留空用默认 30 条；超过就截断并在末尾说明还有几条没显示。' },
-      { key: 'maxChars', label: '提醒总字数上限', unit: '字', placeholder: '6000', hint: '整段提醒最长多少字，留空用默认 6000。' },
-      { key: 'maxFeedBytes', label: '单个文件最多读多大', unit: '字节', placeholder: '1048576', hint: '超过就跳过这个文件，留空用默认 1 MiB。' },
-      { key: 'maxTextChars', label: '纯文本每份最多多少字', unit: '字', placeholder: '4000', hint: '纯文本提醒每份最多带多少字，留空用默认 4000。' },
+      { key: 'maxItems', label: '每轮最多提醒', unit: '条', kind: 'int', min: 1, max: 200, step: 1 },
+      { key: 'maxChars', label: '提醒总字数上限', unit: '字', kind: 'int', min: 200, max: 100000, step: 1 },
+      { key: 'maxFeedBytes', label: '单个文件最大', unit: 'MB', kind: 'mb', step: 'any' },
+      { key: 'maxTextChars', label: '纯文本每份最多', unit: '字', kind: 'int', min: 200, max: 100000, step: 1 },
     ]
+
+    const EMPTY_STATE = {
+      filePath: '',
+      exists: false,
+      global: {
+        enabled: true,
+        maxItems: DEFAULT_MAX_ITEMS,
+        maxChars: DEFAULT_MAX_CHARS,
+        maxTextChars: DEFAULT_MAX_TEXT_CHARS,
+        maxFeedBytes: DEFAULT_MAX_FEED_BYTES,
+      },
+      workspaces: [],
+      previews: {},
+    }
+
+    function errorText(error) {
+      return error instanceof Error ? error.message : String(error)
+    }
 
     function useStyle() {
       useEffect(() => {
-        if (typeof document === 'undefined') return
-        if (document.getElementById('dsh-afr-style')) return
+        if (typeof document === 'undefined') return undefined
+        if (document.getElementById('dsh-afr-style')) return undefined
         const style = document.createElement('style')
         style.id = 'dsh-afr-style'
         style.textContent = CSS
         document.head.appendChild(style)
+        return undefined
       }, [])
     }
 
     function endpoint() {
-      const injected = globalThis.__DSH_AI_FEED_REMINDER_SETTINGS__
-      if (!injected || typeof injected.path !== 'string' || typeof injected.token !== 'string') return null
-      return { path: injected.path, token: injected.token }
+      const provided = globalThis.__DSH_AI_FEED_REMINDER_SETTINGS__
+      if (!provided || typeof provided.path !== 'string' || typeof provided.token !== 'string') return null
+      return { path: provided.path, token: provided.token }
     }
 
     async function apiCall(target, action, body) {
-      const res = await fetch(`${target.path}/${action}`, {
-        method: body === undefined ? 'GET' : 'POST',
-        cache: 'no-store',
-        credentials: 'same-origin',
-        headers: body === undefined
-          ? { 'x-dsh-ai-feed-reminder-token': target.token }
-          : {
-              'x-dsh-ai-feed-reminder-token': target.token,
-              'content-type': 'application/json',
-            },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      })
+      let res
+      try {
+        res = await fetch(`${target.path}/${action}`, {
+          method: body === undefined ? 'GET' : 'POST',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: body === undefined
+            ? { [TOKEN_HEADER]: target.token }
+            : { [TOKEN_HEADER]: target.token, 'content-type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        })
+      } catch (error) {
+        return { ok: false, errors: [`请求设置接口失败：${errorText(error)}`] }
+      }
       let data = null
       try {
         data = await res.json()
       } catch {
-        // Keep data null; the HTTP status is reported below.
+        data = null
       }
       if (!res.ok) {
-        const reason = Array.isArray(data?.errors) ? data.errors.join('；') : `设置接口返回 HTTP ${res.status}`
-        return {
-          ok: false,
-          errors: [reason],
-          warnings: data?.warnings || [],
-          previews: data?.previews || {},
-          workspaces: data?.workspaces,
-          global: data?.global,
-        }
+        const payload = data !== null && typeof data === 'object' ? data : {}
+        const errors = Array.isArray(payload.errors) && payload.errors.length > 0
+          ? payload.errors.map((item) => String(item))
+          : [`设置接口返回 HTTP ${res.status}`]
+        return { ...payload, ok: false, errors }
       }
+      if (data === null || typeof data !== 'object') return { ok: false, errors: ['设置接口没有返回有效数据'] }
       return data
     }
 
-    function defaultGlobal() {
-      return {
-        enabled: true,
-        pollInterval: 300,
-        feedMethod: 'mtime',
-        maxItems: '',
-        maxChars: '',
-        maxFeedBytes: '',
-        maxTextChars: '',
-      }
+    function errorListOf(data, fallback) {
+      if (Array.isArray(data?.errors) && data.errors.length > 0) return data.errors.map((item) => String(item))
+      if (typeof data?.error === 'string' && data.error !== '') return [data.error]
+      return [fallback]
     }
 
-    function cloneGlobal(raw) {
-      const base = defaultGlobal()
-      const source = raw && typeof raw === 'object' ? raw : {}
-      const pick = (key) => (source[key] === undefined || source[key] === null ? base[key] : source[key])
+    function normalizeGlobal(raw) {
+      const source = raw !== null && typeof raw === 'object' ? raw : {}
+      const numberOr = (value, fallback) => {
+        const number = Number(value)
+        return Number.isFinite(number) ? number : fallback
+      }
       return {
         enabled: source.enabled !== false,
-        pollInterval: pick('pollInterval'),
-        feedMethod: ['mtime', 'poll', 'both'].includes(source.feedMethod) ? source.feedMethod : 'mtime',
-        maxItems: pick('maxItems'),
-        maxChars: pick('maxChars'),
-        maxFeedBytes: pick('maxFeedBytes'),
-        maxTextChars: pick('maxTextChars'),
+        maxItems: numberOr(source.maxItems, DEFAULT_MAX_ITEMS),
+        maxChars: numberOr(source.maxChars, DEFAULT_MAX_CHARS),
+        maxTextChars: numberOr(source.maxTextChars, DEFAULT_MAX_TEXT_CHARS),
+        maxFeedBytes: numberOr(source.maxFeedBytes, DEFAULT_MAX_FEED_BYTES),
       }
     }
 
-    function cloneFeed(feed) {
-      if (typeof feed === 'string') return { path: feed, title: '', mode: 'auto' }
+    function normalizeWorkspace(raw) {
+      const source = raw !== null && typeof raw === 'object' ? raw : {}
       return {
-        path: typeof feed?.path === 'string' ? feed.path : '',
-        title: typeof feed?.title === 'string' ? feed.title : '',
-        mode: ['auto', 'structured', 'text'].includes(feed?.mode) ? feed.mode : 'auto',
+        name: typeof source.name === 'string' ? source.name : '',
+        path: typeof source.path === 'string' ? source.path : '',
+        files: Array.isArray(source.files) ? source.files.filter((item) => typeof item === 'string') : [],
+        enabled: source.enabled !== false,
+        sessionScope: source.sessionScope === 'selected' ? 'selected' : 'all',
+        sessionIds: Array.isArray(source.sessionIds) ? source.sessionIds.filter((item) => typeof item === 'string') : [],
       }
     }
 
-    function clonePrompt(prompt) {
-      if (typeof prompt === 'string') return { path: prompt, title: '', mode: 'auto' }
+    function normalizeState(raw) {
+      const source = raw !== null && typeof raw === 'object' ? raw : {}
       return {
-        path: typeof prompt?.path === 'string' ? prompt.path : '',
-        title: typeof prompt?.title === 'string' ? prompt.title : '',
-        mode: ['auto', 'structured', 'text'].includes(prompt?.mode) ? prompt.mode : 'auto',
+        filePath: typeof source.filePath === 'string' ? source.filePath : '',
+        exists: source.exists === true,
+        global: normalizeGlobal(source.global),
+        workspaces: Array.isArray(source.workspaces) ? source.workspaces.map(normalizeWorkspace) : [],
+        previews: source.previews !== null && typeof source.previews === 'object' ? source.previews : {},
       }
     }
 
-    function cloneWorkspace(workspace) {
-      const source = workspace && typeof workspace === 'object' ? workspace : {}
-      const title = typeof source.title === 'string' && source.title !== '' ? source.title : '工作区监督台'
-      const hasScope = source.sessionScope !== undefined && source.sessionScope !== null && String(source.sessionScope).trim() !== ''
-      const scopeText = hasScope ? String(source.sessionScope).trim().toLowerCase() : ''
-      const hasIds = source.sessionIds !== undefined && source.sessionIds !== null
-      let sessionScope = 'all'
-      const sessionIds = []
-      if ((hasScope || hasIds) && !(hasScope && scopeText === 'all')) {
-        sessionScope = 'selected'
-        if (Array.isArray(source.sessionIds)) {
-          for (const value of source.sessionIds) {
-            if (typeof value !== 'string') continue
-            const trimmed = value.trim()
-            if (trimmed === '' || trimmed.length > 256 || sessionIds.includes(trimmed)) continue
-            sessionIds.push(trimmed)
+    function buildPayload(global, workspaces) {
+      return {
+        global: {
+          enabled: global.enabled !== false,
+          maxItems: global.maxItems,
+          maxChars: global.maxChars,
+          maxTextChars: global.maxTextChars,
+          maxFeedBytes: global.maxFeedBytes,
+        },
+        workspaces: workspaces.map((workspace) => ({
+          name: typeof workspace.name === 'string' ? workspace.name : '',
+          path: typeof workspace.path === 'string' ? workspace.path : '',
+          files: Array.isArray(workspace.files) ? workspace.files.slice() : [],
+          enabled: workspace.enabled !== false,
+          sessionScope: workspace.sessionScope === 'selected' ? 'selected' : 'all',
+          sessionIds: workspace.sessionScope === 'selected' && Array.isArray(workspace.sessionIds)
+            ? workspace.sessionIds.slice()
+            : [],
+        })),
+      }
+    }
+
+    function previewFor(previews, workspaceIndex, fileIndex) {
+      if (previews === null || typeof previews !== 'object') return undefined
+      return previews[`${workspaceIndex}:${fileIndex}`]
+    }
+
+    function previewByteSize(preview) {
+      if (preview === null || typeof preview !== 'object') return null
+      const candidates = [preview.bytes, preview.byteLength, preview.size, preview.fileSize, preview.fileBytes]
+      for (const candidate of candidates) {
+        if (typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= 0) return candidate
+      }
+      return null
+    }
+
+    function formatByteSize(bytes) {
+      const value = Number(bytes)
+      if (!Number.isFinite(value) || value < 0) return ''
+      if (value < 1024) return `${Math.round(value)} B`
+      const kb = value / 1024
+      if (kb < 1024) return `${kb.toFixed(1)} KB`
+      return `${(kb / 1024).toFixed(1)} MB`
+    }
+
+    function fileState(previews, workspaceIndex, files) {
+      if (!Array.isArray(files) || files.length === 0) return { kind: 'none', bytes: null, title: '' }
+      let allOk = true
+      let firstFailure = ''
+      for (let index = 0; index < files.length; index += 1) {
+        const preview = previewFor(previews, workspaceIndex, index)
+        if (!preview || preview.ok !== true) {
+          allOk = false
+          if (firstFailure === '' && preview && typeof preview === 'object') {
+            firstFailure = typeof preview.error === 'string' ? preview.error : (typeof preview.message === 'string' ? preview.message : '')
           }
         }
       }
+      if (!allOk) return { kind: 'missing', bytes: null, title: firstFailure }
+      return { kind: 'ok', bytes: previewByteSize(previewFor(previews, workspaceIndex, 0)), title: '' }
+    }
+
+    function cardState(workspace, previews, workspaceIndex) {
+      if (workspace.enabled === false) {
+        return { gray: true, dot: 'off', status: '已停用，不会提醒', badge: null, files: { kind: 'none', bytes: null, title: '' } }
+      }
+      const files = fileState(previews, workspaceIndex, workspace.files)
+      if (files.kind === 'none') {
+        return { gray: false, dot: 'off', status: '没有提醒文件，不会提醒', badge: null, files }
+      }
+      if (files.kind === 'ok') {
+        const size = files.bytes === null ? '' : ` · ${formatByteSize(files.bytes)}`
+        return { gray: false, dot: 'ok', status: '下次 AI 回复时会带上提醒', badge: { className: 'ok', text: `文件正常${size}` }, files }
+      }
+      return { gray: false, dot: 'err', status: '文件找不到，改好之前不会提醒', badge: { className: 'err', text: '找不到这个文件' }, files }
+    }
+
+    function scopeText(workspace) {
+      if (workspace.sessionScope === 'selected') {
+        const count = Array.isArray(workspace.sessionIds) ? workspace.sessionIds.length : 0
+        return count === 0 ? '仅指定 0 个会话（不提醒）' : `仅指定 ${count} 个会话`
+      }
+      return '全部会话'
+    }
+
+    function formatMb(bytes) {
+      const value = Number(bytes)
+      if (!Number.isFinite(value)) return ''
+      return String(Number((value / 1048576).toFixed(2)))
+    }
+
+    function draftsFromGlobal(global) {
       return {
-        name: typeof source.name === 'string' && source.name !== '' ? source.name : title,
-        path: typeof source.path === 'string' ? source.path : '',
-        enabled: source.enabled !== false,
-        inject: source.inject !== false,
-        title,
-        priority: ['high', 'normal', 'low'].includes(source.priority) ? source.priority : 'normal',
-        feeds: Array.isArray(source.feeds) ? source.feeds.map(cloneFeed) : [],
-        prompt: clonePrompt(source.prompt),
-        sessionScope,
-        sessionIds,
+        maxItems: String(global.maxItems),
+        maxChars: String(global.maxChars),
+        maxFeedBytes: formatMb(global.maxFeedBytes),
+        maxTextChars: String(global.maxTextChars),
       }
     }
 
-    function blankWorkspace() {
-      return {
-        name: '',
-        path: '',
-        enabled: true,
-        inject: true,
-        title: '工作区监督台',
-        priority: 'normal',
-        feeds: [{ path: 'workspace/workbench/ai-feed.json', title: '', mode: 'auto' }],
-        prompt: { path: '', title: '', mode: 'auto' },
-        sessionScope: 'all',
-        sessionIds: [],
-      }
-    }
-
-    /** Numbers travel as numbers; an unparseable entry goes back as its raw
-     *  string so the server can name the offending field instead of guessing. */
-    function numericField(value) {
-      if (value === '' || value === null || value === undefined) return undefined
-      const num = Number(value)
-      return Number.isFinite(num) ? num : String(value)
-    }
-
-    function globalPayload(global) {
-      const out = { enabled: global.enabled, feedMethod: global.feedMethod }
-      const poll = numericField(global.pollInterval)
-      if (poll !== undefined) out.pollInterval = poll
-      for (const field of LIMIT_FIELDS) {
-        const value = numericField(global[field.key])
-        if (value !== undefined) out[field.key] = value
-      }
-      return out
-    }
-
-    function errorList(title, errors) {
-      if (!Array.isArray(errors) || errors.length === 0) return null
-      return h('div', { className: 'afr-notice is-error', role: 'alert' },
-        h('strong', null, title),
-        h('ul', null, errors.slice(0, 12).map((error, index) => h('li', { key: index }, String(error)))))
-    }
-
-    function previewNode(preview) {
-      if (!preview) return null
-      if (preview.skipped) return h('div', { className: 'afr-preview' }, preview.message || '已跳过检查')
-      if (!preview.ok) {
-        return h('div', { className: 'afr-preview' },
-          h('span', { className: 'afr-badge is-error' }, '读不到'),
-          h('span', null, String(preview.error || '这个文件现在用不了')))
-      }
-      const isText = preview.format === 'text'
-      const badge = isText
-        ? h('span', { className: 'afr-badge is-ok' }, '当整段文本读')
-        : h('span', { className: 'afr-badge is-ok' }, `${preview.count ?? 0} 条`)
-      return h('div', { className: 'afr-preview' },
-        h('span', { className: 'afr-badge' }, isText ? '任意文件' : '标准待办'),
-        badge,
-        !isText && typeof preview.title === 'string' && preview.title !== '' ? h('span', null, `首条：${preview.title}`) : null,
-        typeof preview.preview === 'string' && preview.preview !== ''
-          ? h('span', { className: 'afr-preview-snippet', title: preview.preview }, preview.preview.slice(0, 80))
-          : null,
-        h('span', { title: preview.resolvedPath || '' }, preview.resolvedPath || ''))
-    }
-
-    function Field(props) {
-      return h('label', { className: 'afr-field' },
-        h('span', { className: 'afr-label' }, props.label),
-        props.children,
-        props.hint ? h('span', { className: 'afr-hint' }, props.hint) : null)
-    }
-
-    function SelectMode(props) {
-      return h('select', {
-        className: 'afr-input',
-        value: props.value,
-        disabled: props.disabled,
-        onChange: (event) => props.onChange(event.target.value),
-      }, ...FEED_MODES.map((mode) => h('option', { key: mode.value, value: mode.value }, mode.label)))
-    }
-
-    function GlobalCard(props) {
-      const { global, onChange, disabled } = props
-      const set = (key, value) => onChange({ ...global, [key]: value })
-      const onRow = h('div', { className: 'afr-row' },
-        h('label', { className: 'afr-switch' },
-          h('input', {
-            type: 'checkbox',
-            checked: global.enabled,
-            disabled,
-            onChange: (event) => set('enabled', event.target.checked),
-          }),
-          h('span', null, global.enabled ? '总开关：开着' : '总开关：关着')),
-        h('span', { className: 'afr-hint', style: { margin: 0 } },
-          global.enabled ? '关掉后所有工作区都不放提醒，配置还会保留。' : '现在不会注入任何提醒。'))
-      const timing = h('div', { className: 'afr-grid' },
-        h(Field, {
-          label: '检查间隔（秒）',
-          hint: '只是记下来给以后定时用。插件本身没有定时器：每轮要生成回复时才检查一次文件，文件没变就不重读。',
-        }, h('input', {
-          className: 'afr-input',
-          type: 'number',
-          min: 1,
-          step: 1,
-          value: global.pollInterval === undefined || global.pollInterval === null ? '' : String(global.pollInterval),
-          disabled,
-          onChange: (event) => set('pollInterval', event.target.value),
-        })),
-        h(Field, { label: '什么时候去读文件', hint: '三种都靠文件大小和修改时间判断有没有变；改了方式也不会另起定时器。' },
-          h('select', {
-            className: 'afr-input',
-            value: global.feedMethod,
-            disabled,
-            onChange: (event) => set('feedMethod', event.target.value),
-          },
-            h('option', { value: 'mtime' }, '文件变了就重读（推荐）'),
-            h('option', { value: 'poll' }, '按间隔定时重读（配置项，暂不启用定时器）'),
-            h('option', { value: 'both' }, '变更时重读，也定时检查（配置项，暂不启用定时器）'))))
-      const limits = h('div', { className: 'afr-grid' }, ...LIMIT_FIELDS.map((field) => h(Field, {
-        key: field.key,
-        label: `${field.label}（${field.unit}）`,
-        hint: field.hint,
-      }, h('input', {
-        className: 'afr-input',
-        type: 'number',
-        min: 1,
-        step: 1,
-        placeholder: field.placeholder,
-        value: global[field.key] === undefined || global[field.key] === null ? '' : String(global[field.key]),
-        disabled,
-        onChange: (event) => set(field.key, event.target.value),
-      }))))
-      return h('div', { className: 'afr-card' },
-        h('div', { className: 'afr-label', style: { marginBottom: '6px' } }, '全局设置'),
-        onRow,
-        timing,
-        h('div', { className: 'afr-src' }, limits))
-    }
-
-    function WorkspaceCard(props) {
-      const { workspace, wIndex, previews, globalEnabled, disabled } = props
-      const feedRows = workspace.feeds.length === 0
-        ? h('div', { className: 'afr-hint' }, '没有填 feed 文件。')
-        : workspace.feeds.map((feed, fIndex) => {
-          const preview = previews[`${wIndex}:${fIndex}`]
-          return h('div', { className: 'afr-feed-block', key: `feed-${wIndex}-${fIndex}` },
-            h('div', { className: 'afr-src-line' },
-              h('span', { className: 'afr-src-path' }, feed.path || '（空路径）'),
-              feed.mode !== 'auto' ? h('span', { className: 'afr-badge' }, feed.mode === 'text' ? '整段文本' : '标准待办') : null),
-            previewNode(preview))
-        })
-      const promptPreview = previews[`${wIndex}:prompt`]
-      const promptBlock = workspace.prompt.path
-        ? h('div', { className: 'afr-feed-block' },
-            h('div', { className: 'afr-src-line' },
-              h('span', { className: 'afr-src-path' }, workspace.prompt.path),
-              workspace.prompt.title ? h('span', { className: 'afr-badge' }, workspace.prompt.title) : null,
-              workspace.prompt.mode !== 'auto' ? h('span', { className: 'afr-badge' }, workspace.prompt.mode === 'text' ? '整段文本' : '标准待办') : null),
-            previewNode(promptPreview))
-        : h('div', { className: 'afr-hint' }, '没指定提示文件：这个工作区只用 feed。')
-      const usable = workspace.enabled && workspace.inject && globalEnabled
-      const stateBadge = !workspace.enabled
-        ? h('span', { className: 'afr-badge is-quiet' }, '已停用')
-        : !workspace.inject
-          ? h('span', { className: 'afr-badge is-warn' }, '不注入')
-          : globalEnabled
-            ? h('span', { className: 'afr-badge is-ok' }, '会提醒')
-            : h('span', { className: 'afr-badge is-warn' }, '总开关关着')
-      return h('div', { className: `afr-card${workspace.enabled ? '' : ' is-off'}` },
-        h('div', { className: 'afr-ws-head' },
-          h('div', { style: { minWidth: 0 } },
-            h('div', null,
-              h('span', { className: 'afr-ws-name' }, workspace.name || '（没填名称）'),
-              h('span', { className: 'afr-ws-badges' },
-                stateBadge,
-                h('span', { className: 'afr-badge is-quiet' }, PRIORITY_TEXT[workspace.priority] || '优先级：普通'),
-                workspace.sessionScope === 'selected'
-                  ? h('span', { className: `afr-badge ${(workspace.sessionIds || []).length === 0 ? 'is-warn' : 'is-quiet'}` },
-                      (workspace.sessionIds || []).length === 0 ? '仅指定 0 个会话（不提醒）' : `仅指定 ${workspace.sessionIds.length} 个会话`)
-                  : h('span', { className: 'afr-badge is-quiet' }, '全部会话'))),
-            h('div', { className: 'afr-ws-path' }, workspace.path || '（没填根目录）')),
-          h('div', { className: 'afr-ws-controls' },
-            h('label', { className: 'afr-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: workspace.enabled,
-                disabled,
-                'aria-label': `启用或停用 ${workspace.name || '这个工作区'}`,
-                onChange: (event) => props.onToggle(event.target.checked),
-              }),
-              h('span', null, workspace.enabled ? '已启用' : '未启用')),
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-small',
-              disabled,
-              onClick: props.onEdit,
-            }, '编辑'),
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-small afr-btn-danger afr-btn-ghost',
-              disabled,
-              onClick: props.onRemove,
-            }, '删除'))),
-        h('div', { className: 'afr-src' },
-          h('div', { className: 'afr-label' }, 'feed 来源（这个工作区的待办文件）'),
-          feedRows),
-        h('div', { className: 'afr-src' },
-          h('div', { className: 'afr-label' }, '提示文件（这个工作区自己的一份说明，可留空）'),
-          promptBlock),
-        workspace.title && workspace.title !== workspace.name
-          ? h('div', { className: 'afr-note' }, `提醒里的小标题用「${workspace.title}」。`)
-          : null,
-        usable ? null : h('div', { className: 'afr-note' }, '这个工作区现在不会给 AI 放提醒。'))
-    }
-
-    function shortSessionId(value) {
-      const text = typeof value === 'string' ? value.trim() : ''
+    function limitValue(field, raw) {
+      const text = String(raw === null || raw === undefined ? '' : raw).trim()
       if (text === '') return ''
-      const stem = /^session-/i.test(text) ? text.slice(8) : text
-      return (stem.split('-')[0] || stem).slice(0, 8)
+      const number = Number(text)
+      if (!Number.isFinite(number)) return text
+      return field.kind === 'mb' ? Math.round(number * 1048576) : number
     }
 
-    function SessionPicker(props) {
-      const { workspacePath, scope, selectedIds } = props
+    function Switch(props) {
+      const children = props.children
+      return h('label', { className: 'afr-switch' },
+        h('input', {
+          type: 'checkbox',
+          checked: props.checked === true,
+          disabled: props.disabled === true,
+          'aria-label': props.label,
+          onChange: (event) => props.onChange(event.target.checked),
+        }),
+        h('span', { className: 'afr-switch-track' }),
+        children === undefined || children === null ? null : h('span', { className: 'afr-switch-text' }, children))
+    }
+
+    function AdvancedSettings(props) {
+      const global = props.global
+      const [drafts, setDrafts] = useState(() => draftsFromGlobal(global))
+      useEffect(() => {
+        setDrafts(draftsFromGlobal(global))
+      }, [global.maxItems, global.maxChars, global.maxTextChars, global.maxFeedBytes, props.resetToken])
+      const fields = LIMIT_FIELDS.map((field) => ({
+        ...field,
+        display: field.kind === 'mb' ? formatMb(global[field.key]) : String(global[field.key]),
+      }))
+      const commit = (field) => {
+        if (props.disabled === true) return
+        const draft = drafts[field.key] === null || drafts[field.key] === undefined ? '' : String(drafts[field.key])
+        if (draft === field.display) return
+        const next = { ...global, [field.key]: limitValue(field, draft) }
+        props.onCommit(next)
+      }
+      return h('details', { className: 'afr-advanced' },
+        h('summary', null, '高级设置（一般不用改）'),
+        h('div', { className: 'afr-adv-body' },
+          h('div', { className: 'afr-adv-grid' },
+            ...fields.map((field) => h('label', { key: field.key, className: 'afr-adv-field' },
+              h('span', { className: 'afr-adv-label' }, field.label),
+              h('span', { className: 'afr-unit-input' },
+                h('input', {
+                  type: 'number',
+                  value: drafts[field.key],
+                  min: field.min,
+                  max: field.max,
+                  step: field.step,
+                  disabled: props.disabled === true,
+                  'aria-label': `${field.label}（${field.unit}）`,
+                  onChange: (event) => {
+                    const value = event.target.value
+                    setDrafts((current) => ({ ...current, [field.key]: value }))
+                  },
+                  onBlur: () => commit(field),
+                }),
+                h('span', { className: 'afr-unit' }, field.unit))))),
+          h('p', { className: 'afr-adv-note' }, '这些都是防止提醒太长把对话塞爆的上限，保持默认即可。'),
+          h('p', { className: 'afr-adv-note' }, `配置文件：${props.filePath}`)))
+    }
+
+    function ScopePicker(props) {
+      const value = props.value
+      const disabled = props.disabled === true
+      const selected = value.sessionScope === 'selected'
+      const selectedIds = Array.isArray(value.sessionIds) ? value.sessionIds : []
+      const workspacePath = typeof value.path === 'string' ? value.path : ''
       const target = useMemo(() => endpoint(), [])
-      const selected = Array.isArray(selectedIds) ? selectedIds : []
       const [sessions, setSessions] = useState([])
       const [loading, setLoading] = useState(false)
       const [notice, setNotice] = useState('')
       const [query, setQuery] = useState('')
       const [manualId, setManualId] = useState('')
       const [manualNotice, setManualNotice] = useState('')
-      const isSelected = scope === 'selected'
 
       useEffect(() => {
-        if (!isSelected) return undefined
-        const rawPath = typeof workspacePath === 'string' ? workspacePath.trim() : ''
+        if (!selected) return undefined
+        const rawPath = workspacePath.trim()
         if (rawPath === '') {
           setSessions([])
           setNotice('先填好工作区根目录，再勾选会话。')
@@ -495,21 +502,21 @@ window.__ModuleLoader__.load({
         }).catch((error) => {
           if (cancelled) return
           setSessions([])
-          setNotice(`读取会话列表失败：${String(error?.message || error)}；仍可在下面手动填写完整会话 ID。`)
+          setNotice(`读取会话列表失败：${errorText(error)}；仍可在下面手动填写完整会话 ID。`)
         }).finally(() => {
           if (!cancelled) setLoading(false)
         })
         return () => { cancelled = true }
-      }, [isSelected, workspacePath, query, target])
+      }, [selected, workspacePath, query, target])
 
       const toggle = (id, checked) => {
         props.onChange({
           sessionIds: checked
-            ? [...selected.filter((value) => value !== id), id]
-            : selected.filter((value) => value !== id),
+            ? [...selectedIds.filter((item) => item !== id), id]
+            : selectedIds.filter((item) => item !== id),
         })
       }
-      const removeId = (id) => props.onChange({ sessionIds: selected.filter((value) => value !== id) })
+
       const addManual = () => {
         const id = manualId.trim()
         if (id === '') {
@@ -520,547 +527,548 @@ window.__ModuleLoader__.load({
           setManualNotice('会话 ID 太长了，请核对后再填。')
           return
         }
-        if (!selected.includes(id)) props.onChange({ sessionIds: [...selected, id] })
+        if (!selectedIds.includes(id)) props.onChange({ sessionIds: [...selectedIds, id] })
         setManualId('')
         setManualNotice('')
       }
 
-      const scopeControl = h('div', { className: 'afr-field' },
-        h('span', { className: 'afr-label' }, '提醒范围'),
-        h('div', { role: 'radiogroup', 'aria-label': '提醒范围' },
-          h('label', { className: 'afr-switch', style: { display: 'flex', marginBottom: '4px' } },
+      return h('div', { className: 'afr-field' },
+        h('span', { className: 'afr-field-label' }, '提醒范围'),
+        h('div', { className: 'afr-radio-group', role: 'radiogroup', 'aria-label': '提醒范围' },
+          h('label', { className: 'afr-radio' },
             h('input', {
               type: 'radio',
               name: 'afr-session-scope',
-              checked: !isSelected,
+              checked: !selected,
+              disabled,
               onChange: () => props.onChange({ sessionScope: 'all' }),
             }),
-            h('span', null, '全部会话（默认，和旧名单一样）')),
-          h('label', { className: 'afr-switch', style: { display: 'flex' } },
+            h('span', null, '全部会话')),
+          h('label', { className: 'afr-radio' },
             h('input', {
               type: 'radio',
               name: 'afr-session-scope',
-              checked: isSelected,
+              checked: selected,
+              disabled,
               onChange: () => props.onChange({ sessionScope: 'selected' }),
             }),
             h('span', null, '仅指定会话'))),
-        h('span', { className: 'afr-hint' },
-          isSelected
-            ? '只给下面勾选或手动填写的会话发提醒；一个都没选就不会发。子代理会话不会收到。'
-            : '这个工作区里所有普通会话都会收到提醒，但子代理会话不会收到。'))
-
-      if (!isSelected) return scopeControl
-
-      const knownIds = new Set(sessions.map((item) => item.id))
-      const missingIds = selected.filter((id) => !knownIds.has(id))
-      const rows = sessions.map((item) => h('label', {
-        key: item.id,
-        className: 'afr-session-item',
-        title: item.id,
-      },
-        h('input', {
-          type: 'checkbox',
-          checked: selected.includes(item.id),
-          'aria-label': `选择会话 ${item.title || '（无标题会话）'} ${item.shortId || shortSessionId(item.id)}`,
-          onChange: (event) => toggle(item.id, event.target.checked),
-        }),
-        h('span', { className: 'afr-session-title' }, item.title || '（无标题会话）'),
-        h('span', { className: 'afr-badge is-quiet' }, item.shortId || shortSessionId(item.id))))
-
-      const listNode = loading
-        ? h('div', { className: 'afr-hint', role: 'status' }, '正在读取会话列表…')
-        : sessions.length === 0
-          ? h('div', { className: 'afr-hint' },
-              query.trim() !== ''
-                ? '没有匹配的会话；可以换个关键词，或在下面手动填写完整会话 ID。'
-                : '这个工作区下暂时没有可勾选的会话；你仍然可以在下面手动填写完整会话 ID。')
-          : h('div', { className: 'afr-session-list', role: 'group', 'aria-label': '可勾选会话' }, ...rows)
-
-      const missingNode = missingIds.length > 0
-        ? h('div', { className: 'afr-hint' }, '以下已选 ID 不在当前列表，仍按完整 ID 精确匹配（填错不会放宽到全部会话）：',
-            h('div', { className: 'afr-session-missing' }, ...missingIds.map((id) => h('span', {
-              key: id,
-              className: 'afr-badge is-warn',
-              title: id,
-            }, `${shortSessionId(id) || id} `,
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-small afr-btn-ghost',
-              onClick: () => removeId(id),
-              'aria-label': `移除已选会话 ${id}`,
-            }, '移除')))))
-        : null
-
-      const selectedSummary = h('div', { className: 'afr-hint', role: 'status' },
-        selected.length === 0
-          ? '已选 0 个会话：这个工作区现在不会给任何会话发提醒。'
-          : `已选 ${selected.length} 个会话：只有这些完整会话 ID 会收到提醒。`)
-
-      const manualNode = h('div', null,
-        h('div', { className: 'afr-session-manual' },
-          h('input', {
-            className: 'afr-input afr-mono',
-            type: 'text',
-            spellCheck: false,
-            value: manualId,
-            placeholder: '手动填写完整会话 ID（精确匹配）',
-            'aria-label': '手动输入完整会话 ID',
-            onChange: (event) => { setManualId(event.target.value); setManualNotice('') },
-          }),
-          h('button', { type: 'button', className: 'afr-btn afr-btn-small', onClick: addManual }, '添加完整会话 ID'),
-          h('button', {
-            type: 'button',
-            className: 'afr-btn afr-btn-small afr-btn-danger afr-btn-ghost',
-            disabled: selected.length === 0,
-            onClick: () => props.onChange({ sessionIds: [] }),
-          }, '清空已选会话')),
-        h('span', { className: 'afr-hint' }, '手动填写的 ID 必须和宿主会话 ID 完全一致；填错的 ID 不会匹配任何会话，也不会放宽到全部会话。'),
-        manualNotice !== '' ? h('div', { className: 'afr-hint', role: 'alert' }, manualNotice) : null)
-
-      return h('div', null,
-        scopeControl,
-        h('div', { style: { marginTop: '10px' } },
-          h('span', { className: 'afr-label' }, '选择要提醒的会话'),
-          h('input', {
-            className: 'afr-input',
-            type: 'search',
-            value: query,
-            placeholder: '按会话标题或短 ID 搜索',
-            'aria-label': '搜索会话',
-            onChange: (event) => setQuery(event.target.value),
-          }),
-          notice !== '' ? h('div', { className: 'afr-hint', role: 'status' }, notice) : null,
-          listNode,
-          selectedSummary,
-          missingNode,
-          manualNode))
+        !selected
+          ? h('p', { className: 'afr-hint' }, '这个工作区下的所有会话都会收到提醒（子代理除外）。')
+          : h('div', { className: 'afr-session-panel' },
+              h('input', {
+                className: 'afr-input',
+                type: 'search',
+                value: query,
+                placeholder: '按会话标题搜索',
+                'aria-label': '按会话标题搜索',
+                disabled,
+                autoComplete: 'off',
+                onChange: (event) => setQuery(event.target.value),
+              }),
+              notice !== '' ? h('p', { className: 'afr-hint', role: 'status' }, notice) : null,
+              loading
+                ? h('p', { className: 'afr-hint', role: 'status' }, '正在读取会话列表…')
+                : sessions.length === 0
+                  ? (notice === '' ? h('p', { className: 'afr-hint' }, '这个工作区下暂时没有可勾选的会话；你仍然可以在下面手动填写完整会话 ID。') : null)
+                  : h('div', { className: 'afr-session-list', role: 'group', 'aria-label': '可勾选会话' },
+                      ...sessions.map((item) => h('label', { key: item.id, className: 'afr-session-item', title: item.id },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: selectedIds.includes(item.id),
+                          disabled,
+                          'aria-label': `选择会话 ${item.title || '（无标题会话）'} ${item.shortId || ''}`,
+                          onChange: (event) => toggle(item.id, event.target.checked),
+                        }),
+                        h('span', { className: 'afr-session-title' }, item.title || '（无标题会话）'),
+                        item.shortId ? h('span', { className: 'afr-session-id' }, item.shortId) : null))),
+              h('p', { className: 'afr-session-summary' }, `已选 ${selectedIds.length} 个会话`),
+              h('details', { className: 'afr-manual' },
+                h('summary', null, '找不到？手动填完整会话 ID'),
+                h('div', { className: 'afr-manual-body' },
+                  h('input', {
+                    className: 'afr-input afr-mono',
+                    type: 'text',
+                    value: manualId,
+                    placeholder: '完整会话 ID',
+                    'aria-label': '完整会话 ID',
+                    disabled,
+                    spellCheck: false,
+                    autoComplete: 'off',
+                    onChange: (event) => { setManualId(event.target.value); setManualNotice('') },
+                  }),
+                  h('button', { type: 'button', className: 'afr-btn afr-btn-sm', disabled, onClick: addManual }, '添加')),
+                manualNotice !== '' ? h('p', { className: 'afr-hint', role: 'alert', style: { marginTop: '6px' } }, manualNotice) : null)))
     }
 
     function WorkspaceForm(props) {
-      const { draft, onChange, onCancel, onSubmit, saving, errors } = props
-      const value = draft.value
-      // Every edit builds on the latest draft, so several fast edits inside one
-      // tick (or a paste that fires change twice) never drop each other.
-      const patchValue = (patch) => onChange((current) => {
-        if (current === null) return current
-        const next = typeof patch === 'function' ? patch(current.value) : patch
-        return { ...current, value: { ...current.value, ...next } }
-      })
-      const set = (patch) => patchValue(patch)
-      const setFeed = (fIndex, patch) => patchValue((current) => ({
-        feeds: current.feeds.map((feed, index) => index === fIndex ? { ...feed, ...patch } : feed),
-      }))
-      const addFeed = () => patchValue((current) => ({
-        feeds: [...current.feeds, { path: '', title: '', mode: 'auto' }],
-      }))
-      const removeFeed = (fIndex) => patchValue((current) => ({
-        feeds: current.feeds.filter((_, index) => index !== fIndex),
-      }))
-      const setPrompt = (patch) => patchValue((current) => ({
-        prompt: { ...current.prompt, ...patch },
-      }))
-      const feedRows = value.feeds.map((feed, fIndex) => h('div', { className: 'afr-feed-block', key: `edit-feed-${fIndex}` },
-        h('div', { className: 'afr-feed-row' },
-          h('div', { className: 'afr-feed-wrap' },
-            h('input', {
-              className: 'afr-input afr-mono',
-              type: 'text',
-              spellCheck: false,
-              value: feed.path,
-              placeholder: '例如，相对根目录：workspace\\workbench\\ai-feed.json；也可以填绝对路径',
-              'aria-label': `第 ${fIndex + 1} 条 feed 文件路径`,
-              onChange: (event) => setFeed(fIndex, { path: event.target.value }),
-            })),
-          h('button', {
-            type: 'button',
-            className: 'afr-btn afr-btn-small afr-btn-danger afr-btn-ghost',
-            onClick: () => removeFeed(fIndex),
-            'aria-label': '删掉这条 feed 文件',
-          }, '删掉')),
-        h('div', { className: 'afr-feed-meta' },
-          h('input', {
-            className: 'afr-input',
-            type: 'text',
-            value: feed.title,
-            placeholder: '小标题（可选，整段文本时当小标题；不填用文件名）',
-            onChange: (event) => setFeed(fIndex, { title: event.target.value }),
-          }),
-          h(SelectMode, { value: feed.mode, onChange: (mode) => setFeed(fIndex, { mode }) }))))
-      const body = [
-        h('div', { className: 'afr-grid', key: 'identity' },
-          h(Field, { label: '工作区名称', hint: '列表里显示的名字，也当提醒的小标题。' },
-            h('input', {
-              className: 'afr-input',
-              type: 'text',
-              maxLength: 60,
-              value: value.name,
-              placeholder: '例如：我的项目',
-              onChange: (event) => set({ name: event.target.value }),
-            })),
-          h(Field, { label: '根目录路径（要绝对路径）', hint: '例如 E:\\我的项目。相对路径的 feed 和提示文件都从这里开始找。' },
-            h('input', {
-              className: 'afr-input afr-mono',
-              type: 'text',
-              spellCheck: false,
-              value: value.path,
-              placeholder: '例如：D:\\work\\demo-workspace',
-              onChange: (event) => set({ path: event.target.value }),
-            }))),
-        h('div', { className: 'afr-feeds', key: 'feeds' },
-          h('div', { className: 'afr-row afr-row-tight' },
-            h('span', { className: 'afr-label' }, 'feed 来源（这个工作区读哪些待办文件，可多条）'),
-            h('button', { type: 'button', className: 'afr-btn afr-btn-small afr-btn-ghost', onClick: addFeed }, '＋ 加一条 feed')),
-          value.feeds.length === 0
-            ? h('div', { className: 'afr-hint' }, '现在一条都没有；只靠提示文件也能提醒。')
-            : feedRows),
-        h('div', { className: 'afr-feeds', key: 'prompt' },
-          h('div', { className: 'afr-row afr-row-tight' },
-            h('span', { className: 'afr-label' }, '提示文件（这个工作区自己的说明，可留空）'),
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-small afr-btn-ghost',
-              disabled: value.prompt.path === '',
-              onClick: () => set({ prompt: { path: '', title: '', mode: 'auto' } }),
-            }, '清空')),
-          h('input', {
-            className: 'afr-input afr-mono',
-            type: 'text',
-            spellCheck: false,
-            value: value.prompt.path,
-            placeholder: '例如，相对根目录：workspace\\prompts\\写法.md；也可以填绝对路径',
-            'aria-label': '提示文件路径',
-            onChange: (event) => setPrompt({ path: event.target.value }),
-          }),
-          h('div', { className: 'afr-feed-meta', style: { marginTop: '6px' } },
-            h('input', {
-              className: 'afr-input',
-              type: 'text',
-              value: value.prompt.title,
-              placeholder: '这份提示文件的小标题（可选）',
-              onChange: (event) => setPrompt({ title: event.target.value }),
-            }),
-            h(SelectMode, { value: value.prompt.mode, onChange: (mode) => setPrompt({ mode }) })),
-          h('span', { className: 'afr-hint' }, '提醒时会把这份文件的内容连同上面的 feed 一起带给 AI；文件缺了、空了就跳过并记日志，不影响别的来源。')),
-        h('div', { className: 'afr-grid', key: 'switches' },
-          h(Field, { label: '优先级', hint: '两个工作区指到同一个目录时，用优先级分先后。' },
-            h('select', {
-              className: 'afr-input',
-              value: value.priority,
-              onChange: (event) => set({ priority: event.target.value }),
-            }, ...PRIORITY_OPTIONS.map((option) => h('option', { key: option.value, value: option.value }, option.label)))),
-          h(Field, { label: '提醒的小标题', hint: '标准待办列表的标题；留空用工作区名称。' },
-            h('input', {
-              className: 'afr-input',
-              type: 'text',
-              value: value.title,
-              placeholder: '工作区监督台',
-              onChange: (event) => set({ title: event.target.value }),
-            }))),
-        h('div', { className: 'afr-feeds', key: 'sessionScope' },
-          h(SessionPicker, {
-            workspacePath: value.path,
-            scope: value.sessionScope,
-            selectedIds: value.sessionIds,
-            onChange: (patch) => set(patch),
-          })),
-        h('div', { className: 'afr-row', key: 'toggles', style: { margin: 0 } },
-          h('label', { className: 'afr-switch' },
-            h('input', {
-              type: 'checkbox',
-              checked: value.enabled,
-              onChange: (event) => set({ enabled: event.target.checked }),
-            }),
-            h('span', null, '启用这个工作区')),
-          h('label', { className: 'afr-switch' },
-            h('input', {
-              type: 'checkbox',
-              checked: value.inject,
-              onChange: (event) => set({ inject: event.target.checked }),
-            }),
-            h('span', null, '真的把提醒放进会话（关掉只保留配置）'))),
-      ]
-      return h('div', { className: 'afr-modal-layer' },
-        h('div', { className: 'afr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '工作区设置' },
+      const editor = props.editor
+      const saving = props.saving === true
+      const value = editor.value
+      const files = Array.isArray(value.files) ? value.files : []
+      const disabled = saving
+      const errors = Array.isArray(props.errors) ? props.errors : []
+      const setFiles = (next) => props.onPatch({ files: next })
+      return h('div', {
+        className: 'afr-modal-layer',
+        onClick: (event) => {
+          if (event.target === event.currentTarget && !saving) props.onCancel()
+        },
+      },
+        h('div', { className: 'afr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'afr-modal-title' },
           h('div', { className: 'afr-modal-head' },
-            h('div', null,
-              h('h3', { className: 'afr-modal-title' }, draft.index === null ? '添加工作区' : '编辑工作区'),
-              h('p', { className: 'afr-sub', style: { marginTop: '2px' } }, '每个工作区各配自己的 feed 和提示文件；其它工作区不受影响。')),
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-small afr-btn-ghost',
-              onClick: onCancel,
-            }, '关闭')),
+            h('h2', { className: 'afr-modal-title', id: 'afr-modal-title' }, editor.index === null ? '添加工作区' : '编辑工作区')),
           h('div', { className: 'afr-modal-body' },
-            errorList('这里有需要改的地方', errors),
-            ...body),
+            errors.length > 0
+              ? h('div', { className: 'afr-error', role: 'alert' },
+                  h('ul', null, errors.map((message, index) => h('li', { key: index }, message))))
+              : null,
+            h('label', { className: 'afr-field' },
+              h('span', { className: 'afr-field-label' }, '工作区名称'),
+              h('input', {
+                className: 'afr-input',
+                type: 'text',
+                value: value.name,
+                disabled,
+                autoComplete: 'off',
+                'aria-label': '工作区名称',
+                onChange: (event) => props.onPatch({ name: event.target.value }),
+              }),
+              h('span', { className: 'afr-hint' }, '列表里显示，也会作为提醒的小标题')),
+            h('label', { className: 'afr-field' },
+              h('span', { className: 'afr-field-label' }, '根目录'),
+              h('input', {
+                className: 'afr-input afr-mono',
+                type: 'text',
+                value: value.path,
+                disabled,
+                autoComplete: 'off',
+                spellCheck: false,
+                'aria-label': '根目录',
+                onChange: (event) => props.onPatch({ path: event.target.value }),
+              }),
+              h('span', { className: 'afr-hint' }, '这个工作区文件夹的绝对路径')),
+            h('div', { className: 'afr-field' },
+              h('span', { className: 'afr-field-label' }, '提醒文件'),
+              h('div', { className: 'afr-feed-rows' },
+                ...files.map((file, index) => h('div', { className: 'afr-feed-row', key: `file-${index}` },
+                  h('input', {
+                    className: 'afr-input afr-mono',
+                    type: 'text',
+                    value: file,
+                    disabled,
+                    autoComplete: 'off',
+                    spellCheck: false,
+                    'aria-label': `提醒文件 ${index + 1}`,
+                    onChange: (event) => setFiles(files.map((item, itemIndex) => itemIndex === index ? event.target.value : item)),
+                  }),
+                  h('button', {
+                    type: 'button',
+                    className: 'afr-text-btn afr-danger',
+                    disabled,
+                    onClick: () => setFiles(files.filter((_, itemIndex) => itemIndex !== index)),
+                  }, '删除')))),
+              h('button', {
+                type: 'button',
+                className: 'afr-add-btn',
+                disabled,
+                onClick: () => setFiles([...files, '']),
+              }, '＋ 再加一个文件'),
+              h('p', { className: 'afr-hint' }, '写相对路径从根目录算；可以是待办列表 JSON，也可以是普通文字文件。')),
+            h(ScopePicker, { value, disabled, onChange: props.onPatch }),
+            h('div', { className: 'afr-field' },
+              h(Switch, {
+                checked: value.enabled !== false,
+                disabled,
+                label: '启用这个工作区',
+                onChange: (checked) => props.onPatch({ enabled: checked }),
+              }, '启用这个工作区'),
+              h('p', { className: 'afr-hint' }, '关掉后保留配置，只是不发提醒。'))),
           h('div', { className: 'afr-modal-foot' },
-            h('button', {
-              type: 'button',
-              className: 'afr-btn afr-btn-primary',
-              disabled: saving,
-              onClick: onSubmit,
-            }, saving ? '处理中…' : '就按这个保存'),
-            h('button', { type: 'button', className: 'afr-btn', onClick: onCancel }, '算了，不改了'),
-            h('span', { className: 'afr-spacer' }),
-            h('span', { className: 'afr-hint', style: { margin: 0 } }, '点“就按这个保存”只改本页草稿；还要点页面底部的“保存”才写进配置文件。'))))
+            h('button', { type: 'button', className: 'afr-btn', disabled, onClick: props.onCancel }, '取消'),
+            h('button', { type: 'button', className: 'afr-btn afr-btn-primary', disabled, onClick: props.onSubmit }, '保存'))))
     }
 
-    function ConfirmDialog(props) {
-      const { workspace, onCancel, onConfirm } = props
-      return h('div', { className: 'afr-modal-layer' },
-        h('div', { className: 'afr-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '删除工作区确认', style: { width: 'min(100%,460px)' } },
+    function DeleteConfirm(props) {
+      const workspace = props.workspace
+      return h('div', {
+        className: 'afr-modal-layer',
+        onClick: (event) => {
+          if (event.target === event.currentTarget && !props.saving) props.onCancel()
+        },
+      },
+        h('div', { className: 'afr-modal afr-modal-sm', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'afr-confirm-title' },
           h('div', { className: 'afr-modal-head' },
-            h('h3', { className: 'afr-modal-title' }, '把这个工作区从名单里删掉？'),
-            h('button', { type: 'button', className: 'afr-btn afr-btn-small afr-btn-ghost', onClick: onCancel }, '关闭')),
+            h('h2', { className: 'afr-modal-title', id: 'afr-confirm-title' }, '把这个工作区从名单里删掉？')),
           h('div', { className: 'afr-modal-body' },
-            h('div', { className: 'afr-path', style: { margin: 0 } },
+            h('div', { className: 'afr-path-box' },
               h('div', null, workspace.name || '（没填名称）'),
-              h('div', null, workspace.path || '（没填根目录）')),
-            h('p', { className: 'afr-note', style: { margin: 0 } },
-              '只从名单里去掉这一条，不动磁盘上的任何文件，也不影响别的工作区。')),
+              h('div', { className: 'afr-mono' }, workspace.path || '（没填根目录）')),
+            h('p', { className: 'afr-hint' }, '只从名单里去掉这一条，不动磁盘上的任何文件，也不影响别的工作区。')),
           h('div', { className: 'afr-modal-foot' },
-            h('button', { type: 'button', className: 'afr-btn afr-btn-danger', onClick: onConfirm }, '删掉这一条'),
-            h('button', { type: 'button', className: 'afr-btn', onClick: onCancel }, '留着'),
-            h('span', { className: 'afr-spacer' }),
-            h('span', { className: 'afr-hint', style: { margin: 0 } }, '删完记得点页面底部的“保存”。'))))
+            h('button', { type: 'button', className: 'afr-btn', disabled: props.saving === true, onClick: props.onCancel }, '留着'),
+            h('button', { type: 'button', className: 'afr-btn afr-btn-danger', disabled: props.saving === true, onClick: props.onConfirm }, '删掉这一条'))))
     }
 
     function SettingsPage() {
       useStyle()
       const target = useMemo(() => endpoint(), [])
+      const [data, setData] = useState(EMPTY_STATE)
       const [loading, setLoading] = useState(true)
       const [saving, setSaving] = useState(false)
-      const [dirty, setDirty] = useState(false)
-      const [global, setGlobal] = useState(defaultGlobal)
-      const [workspaces, setWorkspaces] = useState([])
-      const [previews, setPreviews] = useState({})
       const [errors, setErrors] = useState([])
-      const [warnings, setWarnings] = useState([])
-      const [filePath, setFilePath] = useState('')
-      const [notice, setNotice] = useState('')
-      const [draft, setDraft] = useState(null)
+      const [editor, setEditor] = useState(null)
+      const [editorErrors, setEditorErrors] = useState([])
       const [pendingDelete, setPendingDelete] = useState(null)
+      const [toastSeq, setToastSeq] = useState(0)
+      const [advancedReset, setAdvancedReset] = useState(0)
 
-      const applyData = useCallback((data) => {
-        setGlobal(cloneGlobal(data?.global))
-        setWorkspaces((Array.isArray(data?.workspaces) ? data.workspaces : []).map(cloneWorkspace))
-        setPreviews(data?.previews || {})
-        setFilePath(typeof data?.filePath === 'string' ? data.filePath : '')
-        setErrors(Array.isArray(data?.errors) ? data.errors : [])
-        setWarnings(Array.isArray(data?.warnings) ? data.warnings : [])
-        setDirty(false)
+      const applyData = useCallback((raw) => {
+        setData(normalizeState(raw))
+        const nextErrors = Array.isArray(raw?.errors)
+          ? raw.errors.map((item) => String(item))
+          : (typeof raw?.error === 'string' && raw.error !== '' ? [raw.error] : [])
+        setErrors(nextErrors)
+        setAdvancedReset((value) => value + 1)
       }, [])
 
-      const load = useCallback(async (showNotice = false) => {
+      const fetchState = useCallback(async () => {
         if (!target) {
-          setErrors(['设置接口没有注入：请刷新 DSH 页面，或关掉 DSH 窗口重开后再试。'])
           setLoading(false)
+          setErrors(['设置接口没有注入。请刷新页面；还不行就关掉 DSH 窗口重开后再试。'])
           return
         }
         setLoading(true)
-        const data = await apiCall(target, 'state')
-        if (!data?.ok) {
-          setErrors(Array.isArray(data?.errors) ? data.errors : ['读取配置失败'])
-          setLoading(false)
-          return
-        }
-        applyData(data)
-        setNotice(showNotice ? '已重新读了一遍当前名单。' : '')
-        setLoading(false)
-      }, [applyData, target])
-
-      useEffect(() => {
-        void load(false)
-      }, [load])
-
-      const changeGlobal = useCallback((next) => {
-        setGlobal(next)
-        setDirty(true)
-        setNotice('')
-      }, [])
-
-      const changeWorkspaces = useCallback((updater) => {
-        setWorkspaces(updater)
-        setPreviews({})
-        setDirty(true)
-        setNotice('')
-      }, [])
-
-      const toggleWorkspace = (wIndex, enabled) => {
-        changeWorkspaces((current) => current.map((workspace, index) => index === wIndex ? { ...workspace, enabled } : workspace))
-      }
-      const removeWorkspace = (wIndex) => {
-        changeWorkspaces((current) => current.filter((_, index) => index !== wIndex))
-        setPendingDelete(null)
-      }
-      const openEditor = (wIndex) => {
-        if (wIndex === null) setDraft({ index: null, value: blankWorkspace() })
-        else setDraft({ index: wIndex, value: cloneWorkspace(workspaces[wIndex]) })
-      }
-      const submitEditor = () => {
-        if (draft === null) return
-        const value = draft.value
-        if (String(value.name).trim() === '') {
-          setNotice('先给工作区起个名字，方便在列表里认出它。')
-          return
-        }
-        changeWorkspaces((current) => draft.index === null
-          ? [...current, value]
-          : current.map((workspace, index) => index === draft.index ? value : workspace))
-        setDraft(null)
-        setNotice('')
-      }
-
-      const payload = useCallback(() => ({
-        global: globalPayload(global),
-        workspaces,
-      }), [global, workspaces])
-
-      const validate = useCallback(async () => {
-        if (!target) return
-        setSaving(true)
-        setNotice('')
+        setErrors([])
         try {
-          const data = await apiCall(target, 'validate', payload())
-          if (data?.ok === false) {
-            setErrors(Array.isArray(data?.errors) ? data.errors : ['校验没通过'])
-          } else {
-            setErrors(Array.isArray(data?.errors) ? data.errors : [])
-            setWarnings(Array.isArray(data?.warnings) ? data.warnings : [])
-            setPreviews(data?.previews || {})
-            if ((data?.errors || []).length === 0) setNotice('检查过了，都能读，可以保存。')
-          }
-        } finally {
-          setSaving(false)
-        }
-      }, [payload, target])
-
-      const save = useCallback(async () => {
-        if (!target) return
-        setSaving(true)
-        setNotice('')
-        try {
-          const data = await apiCall(target, 'save', payload())
-          if (!data?.ok) {
-            setErrors(Array.isArray(data?.errors) ? data.errors : ['保存失败'])
-            setWarnings(Array.isArray(data?.warnings) ? data.warnings : [])
-            setPreviews(data?.previews || {})
+          const result = await apiCall(target, 'state')
+          if (!result || result.ok !== true) {
+            setErrors(errorListOf(result, '读取设置失败'))
             return
           }
-          applyData(data)
-          setNotice('已保存。下一次 AI 要写回复时，所有会话都会按新名单重新判断；不用新建会话，也不会主动唤醒空闲会话。')
+          applyData(result)
+        } catch (error) {
+          setErrors([`读取设置失败：${errorText(error)}`])
+        } finally {
+          setLoading(false)
+        }
+      }, [target, applyData])
+
+      useEffect(() => {
+        void fetchState()
+      }, [fetchState])
+
+      useEffect(() => {
+        if (!toastSeq) return undefined
+        const timer = setTimeout(() => setToastSeq(0), 2000)
+        if (timer && typeof timer.unref === 'function') timer.unref()
+        return () => clearTimeout(timer)
+      }, [toastSeq])
+
+      const modalOpen = editor !== null || pendingDelete !== null
+      useEffect(() => {
+        if (!modalOpen) return undefined
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape' && event.key !== 'Esc') return
+          if (saving) return
+          setEditor(null)
+          setEditorErrors([])
+          setPendingDelete(null)
+        }
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+          if (typeof document.removeEventListener === 'function') document.removeEventListener('keydown', onKeyDown)
+        }
+      }, [modalOpen, saving])
+
+      useEffect(() => {
+        if (!modalOpen) return undefined
+        if (typeof document === 'undefined' || !document.body || !document.body.style) return undefined
+        const previous = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        return () => { document.body.style.overflow = previous }
+      }, [modalOpen])
+
+      const commitChange = useCallback(async (nextGlobal, nextWorkspaces, previous) => {
+        if (!target || saving) return false
+        setSaving(true)
+        setErrors([])
+        setData({ ...previous, global: nextGlobal, workspaces: nextWorkspaces })
+        try {
+          const result = await apiCall(target, 'save', buildPayload(nextGlobal, nextWorkspaces))
+          if (!result || result.ok !== true) {
+            setErrors(errorListOf(result, '保存没有成功'))
+            setData(previous)
+            setAdvancedReset((value) => value + 1)
+            return false
+          }
+          applyData(result)
+          setToastSeq((value) => value + 1)
+          return true
+        } catch (error) {
+          setErrors([`保存没有成功：${errorText(error)}`])
+          setData(previous)
+          setAdvancedReset((value) => value + 1)
+          return false
         } finally {
           setSaving(false)
         }
-      }, [applyData, payload, target])
+      }, [target, saving, applyData])
 
-      const reload = useCallback(async () => {
-        if (dirty && typeof window !== 'undefined' && typeof window.confirm === 'function'
-          && !window.confirm('放弃还没保存的修改，重新读一遍名单？')) return
-        setNotice('')
-        await load(true)
-      }, [dirty, load])
-
-      if (!target) {
-        return h('section', { 'data-dsh-afr': '', style: { padding: '2px 0' } },
-          h('h2', { className: 'afr-title' }, '黑猪ai提醒'),
-          h('div', { className: 'afr-notice is-error', role: 'alert' },
-            '设置接口没有注入。请刷新页面；还不行就关掉 DSH 窗口重开后再试。'))
+      const handleMaster = (enabled) => {
+        if (saving) return
+        const previous = data
+        void commitChange({ ...data.global, enabled }, data.workspaces, previous)
       }
 
-      const header = h('div', { className: 'afr-head' },
-        h('div', null,
-          h('h2', { className: 'afr-title' }, '黑猪ai提醒'),
-          h('p', { className: 'afr-sub' },
-            '每个工作区看自己的待办，配自己的提示文件，并可选择「全部会话」或「仅指定会话」。只有这里启用的工作区且匹配会话范围的会话才会收到提醒；文件可以是任意文本或 JSON。')))
-      const fileRow = filePath
-        ? h('div', { className: 'afr-path', title: '全局名单文件' }, filePath)
+      const handleCardToggle = (workspaceIndex, enabled) => {
+        if (saving) return
+        const previous = data
+        const nextWorkspaces = data.workspaces.map((workspace, index) => index === workspaceIndex ? { ...workspace, enabled } : workspace)
+        void commitChange(data.global, nextWorkspaces, previous)
+      }
+
+      const handleAdvancedCommit = (nextGlobal) => {
+        if (saving) return
+        const previous = data
+        void commitChange(nextGlobal, data.workspaces, previous)
+      }
+
+      const openEditor = (workspaceIndex) => {
+        if (saving) return
+        setErrors([])
+        setEditorErrors([])
+        if (workspaceIndex === null) {
+          setEditor({
+            index: null,
+            value: {
+              name: '',
+              path: '',
+              files: [DEFAULT_FEED_PATH],
+              enabled: true,
+              sessionScope: 'all',
+              sessionIds: [],
+            },
+          })
+          return
+        }
+        const workspace = data.workspaces[workspaceIndex]
+        if (!workspace) return
+        setEditor({ index: workspaceIndex, value: normalizeWorkspace(workspace) })
+      }
+
+      const patchEditor = (patch) => {
+        setEditor((current) => current === null ? current : { ...current, value: { ...current.value, ...patch } })
+        setEditorErrors([])
+      }
+
+      const cancelEditor = () => {
+        if (saving) return
+        setEditor(null)
+        setEditorErrors([])
+      }
+
+      const submitEditor = async () => {
+        if (editor === null || saving) return
+        if (!target) {
+          setEditorErrors(['设置接口没有注入。'])
+          return
+        }
+        const previous = data
+        const nextWorkspaces = editor.index === null
+          ? [...previous.workspaces, editor.value]
+          : previous.workspaces.map((workspace, index) => index === editor.index ? editor.value : workspace)
+        setSaving(true)
+        setEditorErrors([])
+        setErrors([])
+        try {
+          const result = await apiCall(target, 'save', buildPayload(previous.global, nextWorkspaces))
+          if (!result || result.ok !== true) {
+            setEditorErrors(errorListOf(result, '保存没有成功'))
+            return
+          }
+          applyData(result)
+          setEditor(null)
+          setToastSeq((value) => value + 1)
+        } catch (error) {
+          setEditorErrors([`保存没有成功：${errorText(error)}`])
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      const askDelete = (workspaceIndex) => {
+        if (saving) return
+        setErrors([])
+        setPendingDelete(workspaceIndex)
+      }
+
+      const cancelDelete = () => {
+        if (saving) return
+        setPendingDelete(null)
+      }
+
+      const confirmDelete = () => {
+        if (pendingDelete === null || saving) return
+        const previous = data
+        const nextWorkspaces = previous.workspaces.filter((_, index) => index !== pendingDelete)
+        setPendingDelete(null)
+        void commitChange(previous.global, nextWorkspaces, previous)
+      }
+
+      const global = data.global
+      const workspaces = data.workspaces
+      const busy = Boolean(target) && !loading && !saving ? false : true
+      const enabledCount = workspaces.filter((workspace) => workspace.enabled !== false).length
+      const summaryText = global.enabled === false
+        ? '总开关已关：所有工作区都不会提醒'
+        : `现在有 ${enabledCount} 个工作区会提醒`
+
+      const errorsNode = errors.length > 0
+        ? h('div', { className: 'afr-error', role: 'alert' },
+            h('ul', null, errors.map((message, index) => h('li', { key: index }, message))))
         : null
-      const toolbar = h('div', { className: 'afr-toolbar' },
-        h('button', {
-          type: 'button', className: 'afr-btn afr-btn-primary', onClick: () => openEditor(null),
-          disabled: loading || saving,
-        }, '＋ 添加工作区'),
-        h('button', {
-          type: 'button', className: 'afr-btn', onClick: reload,
-          disabled: loading || saving,
-        }, '重新读一遍'),
-        h('span', { className: 'afr-spacer' }),
-        h('span', { className: 'afr-hint', style: { margin: 0 } },
-          `现在有 ${workspaces.length} 个工作区，${workspaces.filter((item) => item.enabled && item.inject).length} 个会提醒。`))
-      const globalCard = loading ? null : h(GlobalCard, {
-        global,
-        onChange: changeGlobal,
-        disabled: loading || saving,
+
+      const loadingNode = loading && workspaces.length === 0
+        ? h('div', { className: 'afr-loading' }, '正在读取设置…')
+        : null
+
+      const emptyNode = !loading && errors.length === 0 && workspaces.length === 0
+        ? h('div', { className: 'afr-empty' }, '还没有工作区，点「＋ 添加工作区」开始。')
+        : null
+
+      const cards = workspaces.map((workspace, workspaceIndex) => {
+        const card = cardState(workspace, data.previews, workspaceIndex)
+        const badge = card.badge === null
+          ? null
+          : h('span', {
+              className: `afr-badge ${card.badge.className}`,
+              title: card.files.title || undefined,
+            }, card.badge.text)
+        return h('article', { key: `workspace-${workspaceIndex}`, className: `afr-card${card.gray ? ' is-off' : ''}` },
+          h('div', { className: 'afr-ws-head' },
+            h('div', { className: 'afr-ws-ident' },
+              h('h2', { className: 'afr-ws-name' }, workspace.name || DEFAULT_NAME),
+              h('div', { className: 'afr-ws-path' }, workspace.path)),
+            h('div', { className: 'afr-ws-actions' },
+              h(Switch, {
+                checked: workspace.enabled !== false,
+                disabled: busy,
+                label: `启用或停用 ${workspace.name || DEFAULT_NAME}`,
+                onChange: (checked) => handleCardToggle(workspaceIndex, checked),
+              }, workspace.enabled !== false ? '已启用' : '已停用'),
+              h('button', {
+                type: 'button',
+                className: 'afr-text-btn',
+                disabled: busy,
+                onClick: () => openEditor(workspaceIndex),
+              }, '编辑'),
+              h('button', {
+                type: 'button',
+                className: 'afr-text-btn afr-danger',
+                disabled: busy,
+                onClick: () => askDelete(workspaceIndex),
+              }, '删除'))),
+          h('div', { className: 'afr-ws-body' },
+            h('div', { className: 'afr-meta-row' },
+              h('span', { className: 'afr-meta-label' }, '提醒文件'),
+              workspace.files.length > 0
+                ? h('code', { className: 'afr-code' }, workspace.files[0])
+                : h('span', { className: 'afr-meta-value' }, '没配提醒文件'),
+              workspace.files.length > 1
+                ? h('span', { className: 'afr-more' }, `等 ${workspace.files.length} 个`)
+                : null,
+              badge),
+            h('div', { className: 'afr-meta-row' },
+              h('span', { className: 'afr-meta-label' }, '提醒范围'),
+              h('span', { className: 'afr-meta-value' }, scopeText(workspace)))),
+          h('div', { className: 'afr-status' },
+            h('span', { className: `afr-dot ${card.dot}` }),
+            h('span', null, card.status)))
       })
-      const ruleNote = h('div', { className: 'afr-notice', role: 'note' },
-        h('strong', null, '怎么算生效'),
-        h('div', { className: 'afr-note' },
-          '插件不另起定时器、不主动唤醒空闲会话：AI 本来就要写下一轮回复时，才会读这个工作区的待办文件，把内容放进它的上下文。会话在子目录里也用所属工作区的配置；嵌套时取路径更深的那一条。'))
-      const loadingNode = loading ? h('div', { className: 'afr-loading' }, '正在读取名单…') : null
-      const emptyNode = !loading && workspaces.length === 0
-        ? h('div', { className: 'afr-empty' }, '名单是空的：所有工作区都不会收到提醒。点“添加工作区”开始。')
+
+      const editorNode = editor === null
+        ? null
+        : h(WorkspaceForm, {
+            key: 'workspace-editor',
+            editor,
+            saving,
+            errors: editorErrors,
+            onPatch: patchEditor,
+            onCancel: cancelEditor,
+            onSubmit: submitEditor,
+          })
+
+      const deleteNode = pendingDelete !== null && workspaces[pendingDelete] !== undefined
+        ? h(DeleteConfirm, {
+            key: 'workspace-delete',
+            workspace: workspaces[pendingDelete],
+            saving,
+            onCancel: cancelDelete,
+            onConfirm: confirmDelete,
+          })
         : null
-      const cards = workspaces.map((workspace, wIndex) => h(WorkspaceCard, {
-        key: `workspace-${wIndex}`,
-        workspace,
-        wIndex,
-        previews,
-        globalEnabled: global.enabled,
-        disabled: loading || saving,
-        onToggle: (enabled) => toggleWorkspace(wIndex, enabled),
-        onEdit: () => openEditor(wIndex),
-        onRemove: () => setPendingDelete(wIndex),
-      }))
-      const errorsNode = errorList('把这些改好才能保存', errors)
-      const warningsNode = warnings.length > 0
-        ? h('div', { className: 'afr-notice is-warn', role: 'status' },
-            h('strong', null, '提醒一下'),
-            h('ul', null, warnings.map((warning, index) => h('li', { key: index }, String(warning)))))
-        : null
-      const noticeNode = notice
-        ? h('div', { className: `afr-notice ${errors.length ? 'is-warn' : 'is-ok'}`, role: 'status' },
-            h('span', null, notice))
-        : null
-      const footer = h('div', { className: 'afr-foot' },
-        h('button', {
-          type: 'button', className: 'afr-btn afr-btn-primary', onClick: save,
-          disabled: loading || saving,
-        }, saving ? '保存中…' : '保存'),
-        h('button', {
-          type: 'button', className: 'afr-btn', onClick: validate,
-          disabled: loading || saving || !dirty,
-        }, '先检查一遍'),
-        h('span', { className: 'afr-note', style: { margin: 0 } },
-          dirty ? '还有没保存的修改。' : '改动不会自己保存。'))
-      const children = [
-        header, fileRow, toolbar, globalCard, ruleNote, loadingNode, emptyNode,
-        ...cards, errorsNode, warningsNode, noticeNode, footer,
-      ].filter(Boolean)
-      const dialogs = [
-        draft === null ? null : h(WorkspaceForm, {
-          key: 'workspace-form',
-          draft,
-          saving,
-          errors,
-          onChange: setDraft,
-          onCancel: () => setDraft(null),
-          onSubmit: submitEditor,
-        }),
-        pendingDelete === null || workspaces[pendingDelete] === undefined ? null : h(ConfirmDialog, {
-          key: 'delete-confirm',
-          workspace: workspaces[pendingDelete],
-          onCancel: () => setPendingDelete(null),
-          onConfirm: () => removeWorkspace(pendingDelete),
-        }),
-      ].filter(Boolean)
-      return h('section', { 'data-dsh-afr': '', style: { padding: '2px 0' } }, ...children, ...dialogs)
+
+      return h('section', { 'data-dsh-afr': '', className: 'afr-root' },
+        h('div', { className: 'afr-page' },
+          h('header', { className: 'afr-head' },
+            h('div', null,
+              h('h1', { className: 'afr-title' }, '黑猪 ai 提醒'),
+              h('p', { className: 'afr-sub' }, '在每个工作区放一份提醒文件，AI 每次回你之前会先读它。')),
+            h('div', { className: 'afr-master' },
+              h('span', { className: 'afr-master-label' }, '总开关'),
+              h(Switch, {
+                checked: global.enabled !== false,
+                disabled: busy,
+                label: '总开关',
+                onChange: handleMaster,
+              }),
+              h('span', { className: 'afr-master-state' }, global.enabled !== false ? '已开启' : '已关闭'))),
+          h('div', { className: 'afr-toolbar' },
+            h('p', { className: `afr-summary${global.enabled === false ? ' is-warn' : ''}` }, summaryText),
+            h('div', { className: 'afr-toolbar-actions' },
+              h('button', {
+                type: 'button',
+                className: 'afr-btn',
+                disabled: busy,
+                onClick: () => { void fetchState() },
+              }, '重新读一遍'),
+              h('button', {
+                type: 'button',
+                className: 'afr-btn afr-btn-primary',
+                disabled: busy,
+                onClick: () => openEditor(null),
+              }, '＋ 添加工作区'))),
+          errorsNode,
+          loadingNode,
+          emptyNode,
+          workspaces.length > 0 ? h('section', { className: 'afr-cards', 'aria-label': '工作区列表' }, ...cards) : null,
+          h(AdvancedSettings, {
+            global,
+            filePath: data.filePath,
+            disabled: busy,
+            onCommit: handleAdvancedCommit,
+            resetToken: advancedReset,
+          }),
+          h('p', { className: 'afr-foot' },
+            '怎么生效：AI 每次准备回复时才会读提醒文件，文件没变不重读；插件不会自己叫醒会话。子目录里的会话，用离它最近的那条配置。')),
+        editorNode,
+        deleteNode,
+        h('div', {
+          className: `afr-toast${toastSeq > 0 ? ' show' : ''}`,
+          role: 'status',
+          'aria-live': 'polite',
+        }, toastSeq > 0 ? '已保存' : ''))
     }
 
-    function SectionIcon({ size }) {
-      const edge = size || 16
+    function SectionIcon(props) {
+      const size = props && typeof props.size === 'number' ? props.size : 16
       return h('svg', {
-        width: edge, height: edge, viewBox: '0 0 36 36', 'aria-hidden': true,
+        width: size,
+        height: size,
+        viewBox: '0 0 36 36',
+        'aria-hidden': true,
         style: { display: 'block' },
       },
       h('path', {
